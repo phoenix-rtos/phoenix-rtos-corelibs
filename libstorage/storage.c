@@ -418,6 +418,7 @@ int storage_mountfs(storage_t *strg, const char *name, const char *data, unsigne
 		if (strg->fs->mnt == NULL) {
 			free(fsctx);
 			free(strg->fs);
+			strg->fs = NULL;
 			return -ENOMEM;
 		}
 		*strg->fs->mnt = *mnt;
