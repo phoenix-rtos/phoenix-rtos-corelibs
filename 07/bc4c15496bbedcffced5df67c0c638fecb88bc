@@ -1,0 +1,32 @@
+libcache/tests/host/sys/threads.h
+  s_03a5a2571f2f9f::t_4d4f7cdda7248e 44-49
+libcache/tests/test_libcache_busy.c
+  s_03a5a2571f2f9f::t_92fa5b396b3afa 1-643,647
+  s_03a5a2571f2f9f::t_9acf72dc3f0a6b 644-646,648
+libcache/cache.c
+  s_03a5a2571f2f9f::t_00ca6f8afd426f 33-38,41-42,62-80,93,123-124,141-162,210,212,298-301,330,385-518,549,578-582,585,587,589,594,603-610,631,655-659,661-666,668,670,677-679,742,777-783,823-827
+libcache/cache.h
+  s_03a5a2571f2f9f::t_fe8ef91dafb738 32-35,39-41
+libcache/tests/Makefile
+  s_03a5a2571f2f9f::t_894b1ec223f514 11
+libcache/tests/test_libcache.c
+  s_03a5a2571f2f9f::t_e24ff20dac0b39 1331
+libcache/tests/test_libcache_dev.c
+  s_03a5a2571f2f9f::t_9d5291ea26543d 12,21-24,49,59,67,77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "07bc4c15496bbedcffced5df67c0c638fecb88bc",
+  "prompts": {},
+  "sessions": {
+    "s_03a5a2571f2f9f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f07ec87-ac58-4a97-a86b-cb13c98f7bc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
