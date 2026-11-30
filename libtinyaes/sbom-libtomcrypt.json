@@ -1,0 +1,39 @@
+{
+	"bomFormat": "CycloneDX",
+	"specVersion": "1.6",
+	"version": 1,
+	"components": [
+		{
+			"type": "library",
+			"bom-ref": "libtomcrypt",
+			"name": "libtomcrypt",
+			"version": "29986d04f2dca985ee64fbca1c7431ea3e3422f4",
+			"description": "GCM GF(2^128) multiplication used by the AES-GCM implementation",
+			"supplier": {
+				"name": "LibTom Projects",
+				"url": [
+					"https://github.com/libtom/libtomcrypt"
+				]
+			},
+			"licenses": [
+				{
+					"license": {
+						"id": "Unlicense"
+					}
+				}
+			],
+			"purl": "pkg:github/libtom/libtomcrypt@29986d04f2dca985ee64fbca1c7431ea3e3422f4",
+			"cpe": "cpe:2.3:a:libtom:libtomcrypt:*:*:*:*:*:*:*:*",
+			"evidence": {
+				"occurrences": [
+					{
+						"location": "aes_gcm.c"
+					}
+				]
+			},
+			"pedigree": {
+				"notes": "Post-v1.18.2 master snapshot (2022-11-15)."
+			}
+		}
+	]
+}

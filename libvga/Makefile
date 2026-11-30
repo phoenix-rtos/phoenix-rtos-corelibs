@@ -11,6 +11,7 @@
 
 NAME := libvga
 LOCAL_HEADERS := vga.h
+LOCAL_SBOM := sbom.json
 
 LOCAL_SRCS := vga.c
 

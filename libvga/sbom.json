@@ -1,0 +1,36 @@
+{
+	"bomFormat": "CycloneDX",
+	"specVersion": "1.6",
+	"version": 1,
+	"components": [
+		{
+			"type": "library",
+			"bom-ref": "xfree86-vgahw",
+			"name": "xfree86-vgahw",
+			"description": "Generic VGA hardware register handling from the XFree86 server",
+			"supplier": {
+				"name": "The XFree86 Project, Inc.",
+				"url": [
+					"http://www.xfree86.org"
+				]
+			},
+			"licenses": [
+				{
+					"license": {
+						"id": "XFree86-1.1"
+					}
+				}
+			],
+			"evidence": {
+				"occurrences": [
+					{
+						"location": "vga.c"
+					}
+				]
+			},
+			"pedigree": {
+				"notes": "XFree86 4.x."
+			}
+		}
+	]
+}
