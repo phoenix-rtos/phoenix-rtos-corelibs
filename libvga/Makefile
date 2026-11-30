@@ -11,6 +11,8 @@
 
 NAME := libvga
 LOCAL_HEADERS := vga.h
+LICENSE := BSD-3-Clause AND XFree86-1.1
+LOCAL_SBOM := sbom.json
 
 LOCAL_SRCS := vga.c
 

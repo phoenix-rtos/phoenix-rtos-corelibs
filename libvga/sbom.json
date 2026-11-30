@@ -1,0 +1,43 @@
+{
+	"bomFormat": "CycloneDX",
+	"specVersion": "1.6",
+	"version": 1,
+	"metadata": {
+		"component": {
+			"type": "library",
+			"name": "libvga",
+			"description": "Generic VGA library for Phoenix-RTOS"
+		}
+	},
+	"components": [
+		{
+			"type": "library",
+			"bom-ref": "xfree86-vgahw",
+			"name": "xfree86-vgahw",
+			"description": "Generic VGA hardware register handling from the XFree86 server",
+			"supplier": {
+				"name": "The XFree86 Project, Inc.",
+				"url": [
+					"http://www.xfree86.org"
+				]
+			},
+			"licenses": [
+				{
+					"license": {
+						"id": "XFree86-1.1"
+					}
+				}
+			],
+			"properties": [
+				{
+					"name": "source",
+					"value": "vga.c, based on XFree86 vgaHW"
+				},
+				{
+					"name": "note",
+					"value": "XFree86 4.x, exact version unknown. CPE omitted: matches only unrelated X server advisories. License requires an XFree86 acknowledgement in end-user docs."
+				}
+			]
+		}
+	]
+}

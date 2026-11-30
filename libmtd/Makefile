@@ -10,6 +10,7 @@
 
 
 NAME := libmtd
+LICENSE := BSD-3-Clause
 DEPS := libstorage
 LOCAL_SRCS := mtd.c
 LOCAL_HEADERS_DIR := include

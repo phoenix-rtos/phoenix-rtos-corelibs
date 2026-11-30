@@ -1,0 +1,51 @@
+{
+	"bomFormat": "CycloneDX",
+	"specVersion": "1.6",
+	"version": 1,
+	"metadata": {
+		"component": {
+			"type": "library",
+			"name": "libtinyaes",
+			"description": "AES and AES modes of operation (CCM*, EAX, GCM, KW, CMAC) for Phoenix-RTOS"
+		}
+	},
+	"components": [
+		{
+			"type": "library",
+			"bom-ref": "tiny-aes-c",
+			"name": "tiny-AES-c",
+			"version": "a525e5dbc9bf908fa03cba605cd8fef3e8a3ff34",
+			"description": "AES block cipher with ECB, CBC and CTR modes",
+			"supplier": {
+				"name": "kokke",
+				"url": [
+					"https://github.com/kokke/tiny-AES-c"
+				]
+			},
+			"licenses": [
+				{
+					"license": {
+						"id": "Unlicense"
+					}
+				}
+			],
+			"purl": "pkg:github/kokke/tiny-AES-c@a525e5dbc9bf908fa03cba605cd8fef3e8a3ff34",
+			"externalReferences": [
+				{
+					"type": "vcs",
+					"url": "https://github.com/kokke/tiny-AES-c.git"
+				}
+			],
+			"properties": [
+				{
+					"name": "source",
+					"value": "aes.c and include/tinyaes/aes.h, unmodified. Built as AES-128."
+				},
+				{
+					"name": "note",
+					"value": "Pre-v1.0.0 master snapshot (2018-05-29). No CPE in NVD."
+				}
+			]
+		}
+	]
+}

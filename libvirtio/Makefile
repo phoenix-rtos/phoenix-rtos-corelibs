@@ -10,6 +10,7 @@
 #
 
 NAME := libvirtio
+LICENSE := BSD-3-Clause
 LOCAL_HEADERS := virtio.h
 
 LOCAL_SRCS := virtio.c virtiopci.c virtqueue.c

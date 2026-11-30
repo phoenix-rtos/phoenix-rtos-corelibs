@@ -8,6 +8,7 @@
 #
 
 NAME := libtrace
+LICENSE := BSD-3-Clause
 LOCAL_SRCS := trace.c
 LOCAL_HEADERS := trace.h
 

@@ -8,6 +8,7 @@
 #
 
 NAME := libsha256
+LICENSE := BSD-3-Clause AND Unlicense
 LOCAL_SRCS := sha256.c
 LOCAL_SBOM := sbom.json
 

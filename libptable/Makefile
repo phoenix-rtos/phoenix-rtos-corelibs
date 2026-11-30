@@ -9,6 +9,7 @@
 #
 
 NAME := libptable
+LICENSE := BSD-3-Clause
 LOCAL_SRCS := ptable.c
 LOCAL_HEADERS := ptable.h
 

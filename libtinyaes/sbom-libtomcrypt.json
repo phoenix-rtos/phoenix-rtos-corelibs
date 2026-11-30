@@ -1,0 +1,46 @@
+{
+	"bomFormat": "CycloneDX",
+	"specVersion": "1.6",
+	"version": 1,
+	"metadata": {
+		"component": {
+			"type": "library",
+			"name": "libtinyaes",
+			"description": "AES and AES modes of operation (CCM*, EAX, GCM, KW, CMAC) for Phoenix-RTOS"
+		}
+	},
+	"components": [
+		{
+			"type": "library",
+			"bom-ref": "libtomcrypt",
+			"name": "libtomcrypt",
+			"version": "29986d04f2dca985ee64fbca1c7431ea3e3422f4",
+			"description": "GCM GF(2^128) multiplication used by the AES-GCM implementation",
+			"supplier": {
+				"name": "LibTom Projects",
+				"url": [
+					"https://github.com/libtom/libtomcrypt"
+				]
+			},
+			"licenses": [
+				{
+					"license": {
+						"id": "Unlicense"
+					}
+				}
+			],
+			"purl": "pkg:github/libtom/libtomcrypt@29986d04f2dca985ee64fbca1c7431ea3e3422f4",
+			"cpe": "cpe:2.3:a:libtom:libtomcrypt:*:*:*:*:*:*:*:*",
+			"properties": [
+				{
+					"name": "source",
+					"value": "gcm_gf_mult() from src/encauth/gcm/gcm_gf_mult.c, in aes_gcm.c"
+				},
+				{
+					"name": "note",
+					"value": "Post-v1.18.2 master snapshot (2022-11-15)."
+				}
+			]
+		}
+	]
+}
