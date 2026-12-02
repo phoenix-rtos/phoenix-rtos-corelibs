@@ -61,6 +61,10 @@ typedef struct {
 	int (*suspend)(struct _storage_t *dev);
 	void (*resume)(struct _storage_t *dev);
 	void (*reboot)(struct _storage_t *dev);
+
+	/* Put device in temporary read-only mode */
+	int (*freeze)(struct _storage_t *dev);
+	int (*thaw)(struct _storage_t *dev);
 } storage_mtdops_t;
 
 
