@@ -1,16 +1,12 @@
 /*
  * Phoenix-RTOS
  *
- * libtinyaes tests
- *
- * Main entry point.
+ * libtinyaes unit tests
  *
  * Copyright 2024 by Phoenix Systems
  * Author: Mateusz Bloch
  *
- * This file is a part of Phoenix-RTOS.
- *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 
