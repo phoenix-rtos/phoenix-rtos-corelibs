@@ -70,7 +70,7 @@ void AES_ctx_set_iv(struct AES_ctx *ctx, const uint8_t *iv)
 
 #endif
 
-static void process_buffer(struct AES_ctx *ctx, int mode, int dir, uint8_t *buf, uint32_t length)
+static void process_buffer(const struct AES_ctx *ctx, int mode, int dir, uint8_t *buf, uint32_t length)
 {
 	uintptr_t i;
 	int keylen = (AES_KEYLEN == 16) ? aes_128 : aes_256;
@@ -102,12 +102,12 @@ static void process_buffer(struct AES_ctx *ctx, int mode, int dir, uint8_t *buf,
 
 #if defined(ECB) && (ECB == 1)
 
-void AES_ECB_encrypt(struct AES_ctx *ctx, uint8_t *buf)
+void AES_ECB_encrypt(const struct AES_ctx *ctx, uint8_t *buf)
 {
 	process_buffer(ctx, aes_ecb, aes_encrypt, buf, AES_BLOCKLEN);
 }
 
-void AES_ECB_decrypt(struct AES_ctx *ctx, uint8_t *buf)
+void AES_ECB_decrypt(const struct AES_ctx *ctx, uint8_t *buf)
 {
 	process_buffer(ctx, aes_ecb, aes_decrypt, buf, AES_BLOCKLEN);
 }
@@ -117,14 +117,14 @@ void AES_ECB_decrypt(struct AES_ctx *ctx, uint8_t *buf)
 
 #if defined(CBC) && (CBC == 1)
 
-void AES_CBC_encrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
+void AES_CBC_encrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, size_t length)
 {
 	libaes_setIv(ctx->Iv);
 	process_buffer(ctx, aes_cbc, aes_encrypt, buf, length);
 	libaes_getIv(ctx->Iv);
 }
 
-void AES_CBC_decrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
+void AES_CBC_decrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, size_t length)
 {
 	libaes_setIv(ctx->Iv);
 	process_buffer(ctx, aes_cbc, aes_decrypt, buf, length);
@@ -136,7 +136,7 @@ void AES_CBC_decrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
 
 #if defined(CTR) && (CTR == 1)
 
-void AES_CTR_xcrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
+void AES_CTR_xcrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, size_t length)
 {
 	libaes_setIv(ctx->Iv);
 	process_buffer(ctx, aes_ctr, aes_encrypt, buf, length);
