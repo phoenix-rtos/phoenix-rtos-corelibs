@@ -1,19 +1,16 @@
 /*
  * Phoenix-RTOS
  *
- * Tests for AES-CCM
+ * libtinyaes unit tests - AES-CCM
  *
  * Copyright 2020-2021, 2024 by Phoenix Systems
  * Authors: Gerard Świderski, Mateusz Bloch
  *
- * This file is a part of Phoenix-RTOS.
- *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 
 #include <unity_fixture.h>

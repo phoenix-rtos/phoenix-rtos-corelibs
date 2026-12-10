@@ -1,14 +1,12 @@
 /*
  * Phoenix-RTOS
  *
- * Tests for AES-EAX Mode
+ * libtinyaes unit tests - AES-EAX
  *
  * Copyright 2020, 2024 by Phoenix Systems
  * Authors: Gerard Świderski, Mateusz Bloch
  *
- * This file is a part of Phoenix-RTOS.
- *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #include <stdint.h>
@@ -48,11 +46,12 @@ TEST(aes_eax, aes_eax__encr_decr_w_damage_test_short)
 
 	/* encrypt message */
 	memcpy(data, msg, sizeof(msg));
-	TEST_ASSERT_EQUAL_INT(0, AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
-								 hdr, sizeof(hdr),                    /* header */
-								 data, sizeof(data),                  /* message to encrypt */
-								 tag,                                 /* tag */
-								 aes_eax__encrypt));
+	TEST_ASSERT_EQUAL_INT(0,
+			AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
+					hdr, sizeof(hdr),                /* header */
+					data, sizeof(data),              /* message to encrypt */
+					tag,                             /* tag */
+					aes_eax__encrypt));
 
 	/* verify encrypted data end tag separately */
 	TEST_ASSERT_EQUAL_MEMORY(data, cipher, sizeof(data));
@@ -60,10 +59,10 @@ TEST(aes_eax, aes_eax__encr_decr_w_damage_test_short)
 
 	/* decrypt and test positive authentication */
 	if (AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
-			hdr, sizeof(hdr),                    /* header */
-			data, sizeof(data),                  /* message to decrypt */
-			&cipher[sizeof(data)],               /* tag */
-			aes_eax__decrypt)                    /**/
+				hdr, sizeof(hdr),                /* header */
+				data, sizeof(data),              /* message to decrypt */
+				&cipher[sizeof(data)],           /* tag */
+				aes_eax__decrypt)                /**/
 	) {
 		TEST_FAIL_MESSAGE("Failed to authenticate, wrong tag");
 	}
@@ -76,11 +75,12 @@ TEST(aes_eax, aes_eax__encr_decr_w_damage_test_short)
 	cipher[idx] = ~cipher[idx];
 
 	/* decrypt and test negative authentication */
-	TEST_ASSERT_NOT_EQUAL_INT(0, AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
-									 hdr, sizeof(hdr),                    /* header */
-									 &cipher[0], sizeof(msg),             /* message to decrypt */
-									 &cipher[sizeof(data)],               /* tag */
-									 aes_eax__decrypt));
+	TEST_ASSERT_NOT_EQUAL_INT(0,
+			AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
+					hdr, sizeof(hdr),                /* header */
+					&cipher[0], sizeof(msg),         /* message to decrypt */
+					&cipher[sizeof(data)],           /* tag */
+					aes_eax__decrypt));
 }
 
 TEST(aes_eax, aes_eax__encr_decr_w_damage_test_long)
@@ -107,22 +107,25 @@ TEST(aes_eax, aes_eax__encr_decr_w_damage_test_long)
 
 	/* encrypt message */
 	memcpy(data, msg, sizeof(msg));
-	TEST_ASSERT_EQUAL_INT(0, AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
-								 hdr, sizeof(hdr),                    /* header */
-								 data, sizeof(data),                  /* message to encrypt */
-								 tag,                                 /* tag */
-								 aes_eax__encrypt));
+	TEST_ASSERT_EQUAL_INT(0,
+			AES_EAX_crypt(
+					key, nonce, sizeof(nonce), /* initialization vector */
+					hdr, sizeof(hdr),          /* header */
+					data, sizeof(data),        /* message to encrypt */
+					tag,                       /* tag */
+					aes_eax__encrypt));
 
 	/* verify encrypted data end tag separately */
 	TEST_ASSERT_EQUAL_MEMORY(data, cipher, sizeof(data));
 	TEST_ASSERT_EQUAL_MEMORY(tag, &cipher[sizeof(data)], sizeof(tag));
 
 	/* decrypt and test positive authentication */
-	if (AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
-			hdr, sizeof(hdr),                    /* header */
-			data, sizeof(data),                  /* message to decrypt */
-			&cipher[sizeof(data)],               /* tag */
-			aes_eax__decrypt)                    /**/
+	if (AES_EAX_crypt(
+				key, nonce, sizeof(nonce), /* initialization vector */
+				hdr, sizeof(hdr),          /* header */
+				data, sizeof(data),        /* message to decrypt */
+				&cipher[sizeof(data)],     /* tag */
+				aes_eax__decrypt)          /**/
 	) {
 		TEST_FAIL_MESSAGE("Failed to authenticate, wrong tag");
 	}
@@ -135,11 +138,13 @@ TEST(aes_eax, aes_eax__encr_decr_w_damage_test_long)
 	cipher[idx] = ~cipher[idx];
 
 	/* decrypt and test negative authentication */
-	TEST_ASSERT_NOT_EQUAL_INT(0, AES_EAX_crypt(key, nonce, sizeof(nonce), /* initialization vector */
-									 hdr, sizeof(hdr),                    /* header */
-									 &cipher[0], sizeof(msg),             /* message to decrypt */
-									 &cipher[sizeof(data)],               /* tag */
-									 aes_eax__decrypt));
+	TEST_ASSERT_NOT_EQUAL_INT(0,
+			AES_EAX_crypt(
+					key, nonce, sizeof(nonce), /* initialization vector */
+					hdr, sizeof(hdr),          /* header */
+					&cipher[0], sizeof(msg),   /* message to decrypt */
+					&cipher[sizeof(data)],     /* tag */
+					aes_eax__decrypt));
 }
 
 
