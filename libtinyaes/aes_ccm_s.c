@@ -17,6 +17,8 @@
 #include "tinyaes/aes.h"
 #include "tinyaes/aes_ccm_s.h"
 
+#include "aes.h"
+
 #define CCM_S_BLOCK_SIZE 16
 #define CCM_S_FLAG_SIZE  1
 #define CCM_S_L_SIZE     2
