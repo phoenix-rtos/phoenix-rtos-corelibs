@@ -27,7 +27,7 @@ enum aes_eax_dir_e {
 
 /* AES-EAX encryption or decryption (dir) */
 int AES_EAX_crypt(
-		const uint8_t key[AES_KEYLEN],
+		const uint8_t key[16],
 		const uint8_t *nonce, uint16_t nonce_len,
 		const uint8_t *hdr, uint16_t hdr_len,
 		uint8_t *m, uint16_t m_len,

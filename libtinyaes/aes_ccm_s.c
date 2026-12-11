@@ -17,8 +17,6 @@
 #include "tinyaes/aes.h"
 #include "tinyaes/aes_ccm_s.h"
 
-#include "aes.h"
-
 #define CCM_S_BLOCK_SIZE 16
 #define CCM_S_FLAG_SIZE  1
 #define CCM_S_L_SIZE     2
@@ -28,14 +26,7 @@
 #define CCM_S_ENCR_FLAGS           0x01
 #define CCM_S_AUTH_FLAGS(adata, m) (((adata) ? (1U << 6) : 0) | ((((m) - 2U) / 2U) << 3) | (CCM_S_L_SIZE - 1U))
 
-/* clang-format off */
-#if defined(AES128) && (AES128 == 1) && defined(ECB) && (ECB == 1) && (CCM_S_BLOCK_SIZE == AES_KEYLEN)
-#  define AES128_crypt(ctx, blk) AES_ECB_encrypt(ctx, blk)
-#else
-#  error "RFC 3610 defines CCM* only for AES-128"
-#  define AES128_crypt(ctx, blk) ((void)0)
-#endif
-/* clang-format on */
+/* RFC 3610 defines CCM* only for AES-128 */
 
 /* set initial vector: counter mode */
 static inline void prep_iv(uint8_t *blk, uint8_t flags, const uint8_t *nonce, uint16_t counter)
@@ -60,7 +51,7 @@ static inline void ctr_next_block(struct AES_ctx *ctx,
 
 	/* set flags described in RFC 3610 */
 	prep_iv(iv, CCM_S_ENCR_FLAGS, nonce, counter);
-	AES128_crypt(ctx, iv);
+	AES_ECB_encrypt(ctx, iv);
 
 	while ((idx + n < m_len) && (n < CCM_S_BLOCK_SIZE)) {
 		m[idx + n] ^= iv[n];
@@ -94,7 +85,7 @@ void AES_CCM_S_mic(struct AES_ctx *ctx,
 
 	/* set flags described in RFC 3610 */
 	prep_iv(block, CCM_S_AUTH_FLAGS(a_len, mic_len), nonce, m_len);
-	AES128_crypt(ctx, block);
+	AES_ECB_encrypt(ctx, block);
 
 	/* adata */
 	if (a_len) {
@@ -107,7 +98,7 @@ void AES_CCM_S_mic(struct AES_ctx *ctx,
 			block[n] ^= a[n - 2];
 		}
 
-		AES128_crypt(ctx, block);
+		AES_ECB_encrypt(ctx, block);
 
 		idx = CCM_S_FLAG_SIZE + CCM_S_NONCE_SIZE;
 		while (idx < a_len) {
@@ -115,7 +106,7 @@ void AES_CCM_S_mic(struct AES_ctx *ctx,
 				block[n] ^= a[idx + n];
 			}
 			idx += CCM_S_BLOCK_SIZE;
-			AES128_crypt(ctx, block);
+			AES_ECB_encrypt(ctx, block);
 		}
 	}
 
@@ -127,7 +118,7 @@ void AES_CCM_S_mic(struct AES_ctx *ctx,
 				block[n] ^= m[idx + n];
 			}
 			idx += CCM_S_BLOCK_SIZE;
-			AES128_crypt(ctx, block);
+			AES_ECB_encrypt(ctx, block);
 		}
 	}
 
@@ -139,7 +130,7 @@ void AES_CCM_S_mic(struct AES_ctx *ctx,
 	memcpy(mic_ptr, block, mic_len);
 }
 
-void AES_CCM_S_set_key(struct AES_ctx *ctx, const uint8_t *key)
+void AES_CCM_S_set_key(struct AES_ctx *ctx, const uint8_t key[16])
 {
 	AES_init_ctx(ctx, key);
 }

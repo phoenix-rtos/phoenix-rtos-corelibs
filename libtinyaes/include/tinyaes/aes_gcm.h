@@ -24,7 +24,7 @@
  *
  * @param[in]     key              16 byte (128 bit) aes key
  */
-void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t *key);
+void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t key[16]);
 
 
 /* Calculate GCM MAC
