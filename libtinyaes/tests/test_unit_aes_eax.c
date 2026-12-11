@@ -42,7 +42,7 @@ TEST(aes_eax, aes_eax__encr_decr_w_damage_test_short)
 	uint8_t hdr[] = { 0xFA, 0x3B, 0xFD, 0x48, 0x06, 0xEB, 0x53, 0xFA };
 	uint8_t cipher[] = { 0x19, 0xDD, 0x5C, 0x4C, 0x93, 0x31, 0x04, 0x9D, 0x0B, 0xDA, 0xB0, 0x27, 0x74, 0x08, 0xF6, 0x79, 0x67, 0xE5 };
 
-	uint8_t data[sizeof(msg)], tag[AES_KEYLEN] = { 0 };
+	uint8_t data[sizeof(msg)], tag[AES_BLOCKLEN] = { 0 };
 
 	/* encrypt message */
 	memcpy(data, msg, sizeof(msg));
@@ -103,7 +103,7 @@ TEST(aes_eax, aes_eax__encr_decr_w_damage_test_long)
 		0xA6, 0x0C, 0x10, 0xF8, 0x2E, 0xE6, 0xC8, 0xF3, 0xF8, 0x8B, 0x99, 0x1E                          /* 0020 */
 	};
 
-	uint8_t data[sizeof(msg)], tag[AES_KEYLEN] = { 0 };
+	uint8_t data[sizeof(msg)], tag[AES_BLOCKLEN] = { 0 };
 
 	/* encrypt message */
 	memcpy(data, msg, sizeof(msg));

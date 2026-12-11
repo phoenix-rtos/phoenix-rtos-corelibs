@@ -57,7 +57,7 @@ TEST_TEAR_DOWN(aes_kw)
 #define PRINT_BUFFER(BUF, SIZE)
 #endif
 
-static void test_aes_kw_raw_wrap(const uint8_t key[AES_KEYLEN], uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
+static void test_aes_kw_raw_wrap(const uint8_t *key, uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
 {
 	struct AES_ctx ctx;
 
@@ -80,7 +80,7 @@ static void test_aes_kw_raw_wrap(const uint8_t key[AES_KEYLEN], uint8_t *buf, si
 	PRINT("\n");
 }
 
-static void test_aes_kw_raw_unwrap(const uint8_t key[AES_KEYLEN], uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
+static void test_aes_kw_raw_unwrap(const uint8_t *key, uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
 {
 	struct AES_ctx ctx;
 
@@ -103,7 +103,7 @@ static void test_aes_kw_raw_unwrap(const uint8_t key[AES_KEYLEN], uint8_t *buf, 
 	PRINT("\n");
 }
 
-static void test_aes_kwp_ae(const uint8_t key[AES_KEYLEN], uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
+static void test_aes_kwp_ae(const uint8_t *key, uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
 {
 	int res;
 	struct AES_ctx ctx;
@@ -129,7 +129,7 @@ static void test_aes_kwp_ae(const uint8_t key[AES_KEYLEN], uint8_t *buf, size_t 
 	PRINT("\n");
 }
 
-static void test_aes_kwp_ad(const uint8_t key[AES_KEYLEN], uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
+static void test_aes_kwp_ad(const uint8_t *key, uint8_t *buf, size_t bufLen, const uint8_t *target, int targetLen)
 {
 	int res;
 	struct AES_ctx ctx;
@@ -244,7 +244,6 @@ static const struct kw_test_vector kwp_ad_vectors[] = {
 			"\x16\xd0\x28\x7a\x6d\xb3\x6b\x39\xbd\xc9\x61\xb4\xdc\x2f\xec\xbc"),
 };
 
-#if AES_KEYLEN == 16
 
 TEST(aes_kw, test_kw_raw_wrap)
 {
@@ -294,7 +293,6 @@ TEST(aes_kw, test_kwp_ad)
 	}
 }
 
-#endif
 
 TEST_GROUP_RUNNER(aes_kw)
 {
