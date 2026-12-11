@@ -13,7 +13,7 @@
 #include <string.h>
 #include <stdio.h>
 
-#include "tinyaes/aes.h"
+#include "aes.h"
 
 /* FIXME - unfortunate compiling order, corelibs depends on devices.
  * Just provide HW AES API directly for now */
