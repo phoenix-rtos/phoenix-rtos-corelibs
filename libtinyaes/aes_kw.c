@@ -16,7 +16,7 @@
 #include "tinyaes/aes.h"
 #include "tinyaes/aes_kw.h"
 
-#define CEIL_DIV(X, DIV) (((X) + (DIV)-1) / (DIV))
+#define CEIL_DIV(X, DIV) (((X) + (DIV) - 1) / (DIV))
 
 #define SEMIBLOCK_LEN (AES_BLOCKLEN / 2)
 
