@@ -16,6 +16,8 @@
 #include "tinyaes/cmac.h"
 #include "tinyaes/aes_eax.h"
 
+#include "aes.h"
+
 /* clang-format off */
 #if !(defined(AES128) && (AES128 == 1) && defined(ECB) && (ECB == 1))
 #  error "AES-EAX is supported only with 128 bit key & block size"
