@@ -19,8 +19,6 @@
 #define ECB 1
 #define CTR 1
 
-#define AES128 1
-
 /* Include external header to not deviate from original aes.c code */
 #include "tinyaes/aes.h"
 

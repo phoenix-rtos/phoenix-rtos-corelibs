@@ -6,7 +6,10 @@
  * repo: https://github.com/kokke/tiny-AES-c
  * commit: 23856752fbd139da0b8ca6e471a13d5bcc99a08d
  *
- * SPDX-License-Identifier: Unlicense
+ * Copyright 2026 Phoenix Systems
+ * Author: Andrzej Glowinski
+ *
+ * SPDX-License-Identifier: Unlicense AND BSD-3-Clause
  */
 
 #ifndef _AES_H_
@@ -17,26 +20,44 @@
 
 #define AES_BLOCKLEN 16  // Block length in bytes - AES is 128b block only
 
-#if 0
-/* AES 256 */
-#define AES_KEYLEN     32
+enum AES_keyLen {
+	AES_keyLen__128,
+	AES_keyLen__192,
+	AES_keyLen__256
+};
+
+/* AES 256 or any key len */
 #define AES_keyExpSize 240
+
+#if 0
 /* AES 192 */
-#define AES_KEYLEN     24
 #define AES_keyExpSize 208
-#endif
 
 /* AES 128 */
-#define AES_KEYLEN     16  // Key length in bytes
 #define AES_keyExpSize 176
+#endif
 
 struct AES_ctx {
 	uint8_t RoundKey[AES_keyExpSize];
 	uint8_t Iv[AES_BLOCKLEN]; /* Needed for CBC/CTR primitives */
+	enum AES_keyLen keyLen;   /* Needed for any key len */
 };
 
-void AES_init_ctx(struct AES_ctx *ctx, const uint8_t *key);
-void AES_init_ctx_iv(struct AES_ctx *ctx, const uint8_t *key, const uint8_t *iv);
+/* Phoenix addition: any key len */
+int AES_init_ctx_keyLen(struct AES_ctx *ctx, const uint8_t *key, enum AES_keyLen keyLen);
+int AES_init_ctx_iv_keyLen(struct AES_ctx *ctx, const uint8_t *key, enum AES_keyLen keyLen, const uint8_t *iv);
+
+
+static inline void AES_init_ctx(struct AES_ctx *ctx, const uint8_t *key)
+{
+	(void)AES_init_ctx_keyLen(ctx, key, AES_keyLen__128);
+}
+
+static inline void AES_init_ctx_iv(struct AES_ctx *ctx, const uint8_t *key, const uint8_t *iv)
+{
+	(void)AES_init_ctx_iv_keyLen(ctx, key, AES_keyLen__128, iv);
+}
+
 void AES_ctx_set_iv(struct AES_ctx *ctx, const uint8_t *iv);
 
 /* NOTE: upstream constify ctx, left non-const due to aes_hw_stm32l4 */
