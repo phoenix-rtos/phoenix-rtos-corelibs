@@ -1,0 +1,25 @@
+libcache/cache.c
+  s_3753f06efbafaf::t_b2741a21ea42c6 102-103,120-125,190,499-504,530,596,651-653,655,660-665,839-846
+libcache/cache.h
+  s_3753f06efbafaf::t_4fabcb239f06c6 44-51,94-97
+libcache/tests/test_libcache_io.c
+  s_3753f06efbafaf::t_cd16e06611e376 404-409,539-544
+libcache/tests/test_libcache_model.c
+  s_3753f06efbafaf::t_9badd5470d54db 586-608,626
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c09dc9fa794d0b6ab084f5eed2dd4bfce999d2d7",
+  "prompts": {},
+  "sessions": {
+    "s_3753f06efbafaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bf0d1f3-ca6e-4e65-a2d6-7b564488b5fa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
