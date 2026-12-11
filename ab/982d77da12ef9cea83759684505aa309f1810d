@@ -1,0 +1,46 @@
+libstorage/tests/host/sys/threads.h
+  s_3753f06efbafaf::t_bda208e61944fd 1-76
+libstorage/tests/host/posix/idtree.h
+  s_3753f06efbafaf::t_2d76e39f673cd1 1-83
+libstorage/tests/host_kernel.h
+  s_3753f06efbafaf::t_0c6eac169be534 1-42
+libstorage/tests/host/sys/msg.h
+  s_3753f06efbafaf::t_8888a76fea5441 1-149
+libstorage/tests/host_kernel.c
+  s_3753f06efbafaf::t_0d3f5a058e5c49 1-694
+libstorage/tests/host/sys/types.h
+  s_3753f06efbafaf::t_7b6afc37c4a34a 1-32
+libstorage/tests/host/sys/file.h
+  s_3753f06efbafaf::t_55d997c59e3f6c 1-23
+libstorage/tests/host/sys/rb.h
+  s_3753f06efbafaf::t_9d7b2bf0a83495 1-106
+libstorage/tests/test_libstorage.c
+  s_3753f06efbafaf::t_d4f578f74ed086 1-882,886,888
+  s_3753f06efbafaf::t_43d2249008c78f 883-885,887,889-910
+libstorage/Makefile
+  s_3753f06efbafaf::t_a4171843128213 11,15-21
+libstorage/tests/Makefile
+  s_3753f06efbafaf::t_a51f2f25d12e24 1-22
+libstorage/tests/README.md
+  s_3753f06efbafaf::t_8b137458502086 1-14
+libstorage/tests/host/sys/list.h
+  s_3753f06efbafaf::t_dd4739301deee9 1-52
+libstorage/tests/test.yaml
+  s_3753f06efbafaf::t_d1a286e02a0a62 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ab982d77da12ef9cea83759684505aa309f1810d",
+  "prompts": {},
+  "sessions": {
+    "s_3753f06efbafaf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bf0d1f3-ca6e-4e65-a2d6-7b564488b5fa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
