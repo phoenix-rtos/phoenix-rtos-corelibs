@@ -16,7 +16,7 @@
 #include "tinyaes/aes.h"
 #include "tinyaes/cmac.h"
 
-#define CEIL_DIV(X, DIV) (((X) + (DIV)-1) / (DIV))
+#define CEIL_DIV(X, DIV) (((X) + (DIV) - 1) / (DIV))
 
 static void shift_left(uint8_t dst[], const uint8_t src[], size_t len)
 {
