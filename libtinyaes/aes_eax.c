@@ -16,13 +16,7 @@
 #include "tinyaes/cmac.h"
 #include "tinyaes/aes_eax.h"
 
-#include "aes.h"
-
-/* clang-format off */
-#if !(defined(AES128) && (AES128 == 1) && defined(ECB) && (ECB == 1))
-#  error "AES-EAX is supported only with 128 bit key & block size"
-#endif
-/* clang-format on */
+/* NOTE: AES-EAX is supported only with 128 bit key & block size */
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
@@ -68,7 +62,7 @@ static inline void CMAC_OMAC1_calculate(
 
 /* AES-EAX encryption or decryption (dir) */
 int AES_EAX_crypt(
-		const uint8_t key[AES_KEYLEN],
+		const uint8_t key[16],
 		const uint8_t *nonce, uint16_t nonce_len,
 		const uint8_t *hdr, uint16_t hdr_len,
 		uint8_t *m, uint16_t m_len,

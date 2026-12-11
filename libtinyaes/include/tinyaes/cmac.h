@@ -25,7 +25,7 @@ struct CMAC_ctx {
 };
 
 
-void CMAC_init_ctx(struct CMAC_ctx *ctx, const uint8_t key[AES_KEYLEN]);
+void CMAC_init_ctx(struct CMAC_ctx *ctx, const uint8_t key[16]);
 
 
 /* stage counter used in CMAC/OMAC1 */
@@ -35,15 +35,15 @@ void CMAC_stage(struct CMAC_ctx *ctx, uint8_t ctr);
 void CMAC_append(struct CMAC_ctx *ctx, const uint8_t data[], size_t len);
 
 
-void CMAC_calculate(struct CMAC_ctx *ctx, uint8_t mac[AES_KEYLEN]);
+void CMAC_calculate(struct CMAC_ctx *ctx, uint8_t mac[AES_BLOCKLEN]);
 
 
 /* Internal */
 
 
-void CMAC_generate_subkey_k1(struct AES_ctx *ctx, uint8_t k1[AES_KEYLEN]);
+void CMAC_generate_subkey_k1(struct AES_ctx *ctx, uint8_t k1[AES_BLOCKLEN]);
 
 
-void CMAC_generate_subkey_k1_k2(struct AES_ctx *ctx, uint8_t k1[AES_KEYLEN], uint8_t k2[AES_KEYLEN]);
+void CMAC_generate_subkey_k1_k2(struct AES_ctx *ctx, uint8_t k1[AES_BLOCKLEN], uint8_t k2[AES_BLOCKLEN]);
 
 #endif /* CMAC_H */

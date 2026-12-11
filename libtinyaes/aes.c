@@ -6,7 +6,10 @@
  * repo: https://github.com/kokke/tiny-AES-c
  * commit: 23856752fbd139da0b8ca6e471a13d5bcc99a08d
  *
- * SPDX-License-Identifier: Unlicense
+ * Copyright 2026 Phoenix Systems
+ * Author: Andrzej Glowinski
+ *
+ * SPDX-License-Identifier: Unlicense AND BSD-3-Clause
  */
 
 /* clang-format off */
@@ -58,16 +61,34 @@ NOTE:   String length must be evenly divisible by 16byte (str_len % 16 == 0)
 // The number of columns comprising a state in AES. This is a constant in AES. Value=4
 #define Nb 4
 
-#if defined(AES256) && (AES256 == 1)
-    #define Nk 8
-    #define Nr 14
-#elif defined(AES192) && (AES192 == 1)
-    #define Nk 6
-    #define Nr 12
-#else
-    #define Nk 4        // The number of 32 bit words in a key.
-    #define Nr 10       // The number of rounds in AES Cipher.
-#endif
+
+// The number of 32 bit words in a key.
+static unsigned int getNk(const struct AES_ctx *ctx) {
+  switch (ctx->keyLen) {
+    case AES_keyLen__256:
+        return 8;
+    case AES_keyLen__192:
+        return 6;
+    case AES_keyLen__128:
+    default: /* should never happen, default to 128 */
+        return 4;
+  }
+}
+
+
+// The number of rounds in AES Cipher.
+static unsigned int getNr(const struct AES_ctx *ctx) {
+  switch (ctx->keyLen) {
+    case AES_keyLen__256:
+      return 14;
+    case AES_keyLen__192:
+      return 12;
+    case AES_keyLen__128:
+    default: /* should never happen, default to 128 */
+      return 10;
+  }
+}
+
 
 // jcallan@github points out that declaring Multiply as a function
 // reduces code size considerably with the Keil ARM compiler.
@@ -157,8 +178,16 @@ static uint8_t getSBoxValue(uint8_t num)
 #define getSBoxValue(num) (sbox[(num)])
 
 // This function produces Nb(Nr+1) round keys. The round keys are used in each round to decrypt the states.
-static void KeyExpansion(uint8_t* RoundKey, const uint8_t* Key)
+/*
+ * NOTE: Since Nk is no longer a compile-time constant after adding variable key-length support, the modulo/division
+ * operations could be optimized out. Left as-is to stay closer to upstream, as the performance impact is negligible.
+ */
+static void KeyExpansion(struct AES_ctx* ctx, const uint8_t* Key)
 {
+  unsigned int Nk = getNk(ctx);
+  unsigned int Nr = getNr(ctx);
+  uint8_t* RoundKey = ctx->RoundKey;
+
   unsigned i, j, k;
   uint8_t tempa[4]; // Used for the column/row operations
 
@@ -210,18 +239,18 @@ static void KeyExpansion(uint8_t* RoundKey, const uint8_t* Key)
 
       tempa[0] = tempa[0] ^ Rcon[i/Nk];
     }
-#if defined(AES256) && (AES256 == 1)
-    if (i % Nk == 4)
-    {
-      // Function Subword()
+    if (ctx->keyLen == AES_keyLen__256) {
+      if (i % Nk == 4)
       {
-        tempa[0] = getSBoxValue(tempa[0]);
-        tempa[1] = getSBoxValue(tempa[1]);
-        tempa[2] = getSBoxValue(tempa[2]);
-        tempa[3] = getSBoxValue(tempa[3]);
+        // Function Subword()
+        {
+          tempa[0] = getSBoxValue(tempa[0]);
+          tempa[1] = getSBoxValue(tempa[1]);
+          tempa[2] = getSBoxValue(tempa[2]);
+          tempa[3] = getSBoxValue(tempa[3]);
+        }
       }
     }
-#endif
     j = i * 4; k=(i - Nk) * 4;
     RoundKey[j + 0] = RoundKey[k + 0] ^ tempa[0];
     RoundKey[j + 1] = RoundKey[k + 1] ^ tempa[1];
@@ -230,21 +259,39 @@ static void KeyExpansion(uint8_t* RoundKey, const uint8_t* Key)
   }
 }
 
-void AES_init_ctx(struct AES_ctx* ctx, const uint8_t* key)
-{
-  KeyExpansion(ctx->RoundKey, key);
-}
-#if (defined(CBC) && (CBC == 1)) || (defined(CTR) && (CTR == 1))
-void AES_init_ctx_iv(struct AES_ctx* ctx, const uint8_t* key, const uint8_t* iv)
-{
-  KeyExpansion(ctx->RoundKey, key);
-  memcpy (ctx->Iv, iv, AES_BLOCKLEN);
-}
+
 void AES_ctx_set_iv(struct AES_ctx* ctx, const uint8_t* iv)
 {
-  memcpy (ctx->Iv, iv, AES_BLOCKLEN);
+  memcpy(ctx->Iv, iv, AES_BLOCKLEN);
 }
-#endif
+
+
+/* Phoenix addition: any key len */
+int AES_init_ctx_keyLen(struct AES_ctx *ctx, const uint8_t *key, enum AES_keyLen keyLen)
+{
+  ctx->keyLen = keyLen;
+  KeyExpansion(ctx, key);
+  return 0;
+}
+
+int AES_init_ctx_iv_keyLen(struct AES_ctx *ctx, const uint8_t *key, enum AES_keyLen keyLen, const uint8_t *iv)
+{
+  int ret = AES_init_ctx_keyLen(ctx, key, keyLen);
+  AES_ctx_set_iv(ctx, iv);
+  return ret;
+}
+
+
+void AES_init_ctx(struct AES_ctx* ctx, const uint8_t* key)
+{
+  (void)AES_init_ctx_keyLen(ctx, key, AES_keyLen__128);
+}
+
+void AES_init_ctx_iv(struct AES_ctx* ctx, const uint8_t* key, const uint8_t* iv)
+{
+  (void)AES_init_ctx_iv_keyLen(ctx, key, AES_keyLen__128, iv);
+}
+
 
 // This function adds the round key to state.
 // The round key is added to the state by an XOR function.
@@ -424,7 +471,7 @@ static void InvShiftRows(state_t* state)
 #endif // #if (defined(CBC) && CBC == 1) || (defined(ECB) && ECB == 1)
 
 // Cipher is the main function that encrypts the PlainText.
-static void Cipher(state_t* state, const uint8_t* RoundKey)
+static void Cipher(state_t* state, const uint8_t* RoundKey, unsigned int Nr)
 {
   uint8_t round = 0;
 
@@ -450,7 +497,7 @@ static void Cipher(state_t* state, const uint8_t* RoundKey)
 }
 
 #if (defined(CBC) && CBC == 1) || (defined(ECB) && ECB == 1)
-static void InvCipher(state_t* state, const uint8_t* RoundKey)
+static void InvCipher(state_t* state, const uint8_t* RoundKey, unsigned int Nr)
 {
   uint8_t round = 0;
 
@@ -484,14 +531,14 @@ static void InvCipher(state_t* state, const uint8_t* RoundKey)
 void AES_ECB_encrypt(struct AES_ctx* ctx, uint8_t* buf)
 {
   // The next function call encrypts the PlainText with the Key using AES algorithm.
-  Cipher((state_t*)buf, ctx->RoundKey);
+  Cipher((state_t*)buf, ctx->RoundKey, getNr(ctx));
 }
 
 /* NOTE: upstream constify ctx, left non-const due to aes_hw_stm32l4 */
 void AES_ECB_decrypt(struct AES_ctx* ctx, uint8_t* buf)
 {
   // The next function call decrypts the PlainText with the Key using AES algorithm.
-  InvCipher((state_t*)buf, ctx->RoundKey);
+  InvCipher((state_t*)buf, ctx->RoundKey, getNr(ctx));
 }
 
 
@@ -517,10 +564,11 @@ void AES_CBC_encrypt_buffer(struct AES_ctx *ctx, uint8_t* buf, size_t length)
 {
   size_t i;
   uint8_t *Iv = ctx->Iv;
+  unsigned int Nr = getNr(ctx);
   for (i = 0; i < length; i += AES_BLOCKLEN)
   {
     XorWithIv(buf, Iv);
-    Cipher((state_t*)buf, ctx->RoundKey);
+    Cipher((state_t*)buf, ctx->RoundKey, Nr);
     Iv = buf;
     buf += AES_BLOCKLEN;
   }
@@ -532,10 +580,11 @@ void AES_CBC_decrypt_buffer(struct AES_ctx* ctx, uint8_t* buf, size_t length)
 {
   size_t i;
   uint8_t storeNextIv[AES_BLOCKLEN];
+  unsigned int Nr = getNr(ctx);
   for (i = 0; i < length; i += AES_BLOCKLEN)
   {
     memcpy(storeNextIv, buf, AES_BLOCKLEN);
-    InvCipher((state_t*)buf, ctx->RoundKey);
+    InvCipher((state_t*)buf, ctx->RoundKey, Nr);
     XorWithIv(buf, ctx->Iv);
     memcpy(ctx->Iv, storeNextIv, AES_BLOCKLEN);
     buf += AES_BLOCKLEN;
@@ -556,13 +605,15 @@ void AES_CTR_xcrypt_buffer(struct AES_ctx* ctx, uint8_t* buf, size_t length)
 
   size_t i;
   int bi;
+  unsigned int Nr = getNr(ctx);
+
   for (i = 0, bi = AES_BLOCKLEN; i < length; ++i, ++bi)
   {
     if (bi == AES_BLOCKLEN) /* we need to regen xor compliment in buffer */
     {
 
       memcpy(buffer, ctx->Iv, AES_BLOCKLEN);
-      Cipher((state_t*)buffer,ctx->RoundKey);
+      Cipher((state_t*)buffer,ctx->RoundKey, Nr);
 
       /* Increment Iv and handle overflow */
       for (bi = (AES_BLOCKLEN - 1); bi >= 0; --bi)

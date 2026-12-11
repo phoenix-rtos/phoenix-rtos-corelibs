@@ -56,7 +56,7 @@ TEST_TEAR_DOWN(aes_cmac)
 #define PRINT_BUFFER(BUF, SIZE)
 #endif
 
-static void test_cmac_generate_subkey(const uint8_t k[AES_KEYLEN], const uint8_t target_k1[AES_BLOCKLEN], const uint8_t target_k2[AES_BLOCKLEN])
+static void test_cmac_generate_subkey(const uint8_t *k, const uint8_t target_k1[AES_BLOCKLEN], const uint8_t target_k2[AES_BLOCKLEN])
 {
 	uint8_t k1[AES_BLOCKLEN];
 	uint8_t k2[AES_BLOCKLEN];
@@ -65,7 +65,7 @@ static void test_cmac_generate_subkey(const uint8_t k[AES_KEYLEN], const uint8_t
 
 	PRINT("---\n");
 	PRINT("k = ");
-	PRINT_BUFFER(k, AES_KEYLEN);
+	PRINT_BUFFER(k, 16);
 
 	AES_init_ctx(&ctx, k);
 	CMAC_generate_subkey_k1_k2(&ctx, k1, k2);
@@ -85,7 +85,7 @@ static void test_cmac_generate_subkey(const uint8_t k[AES_KEYLEN], const uint8_t
 	TEST_ASSERT_EQUAL_INT(0, memcmp(k2, target_k2, AES_BLOCKLEN));
 }
 
-static void test_cmac_calculate(const uint8_t key[AES_KEYLEN], const uint8_t *const *msg, const int *len, const uint8_t target_mac[AES_BLOCKLEN])
+static void test_cmac_calculate(const uint8_t *key, const uint8_t *const *msg, const int *len, const uint8_t target_mac[AES_BLOCKLEN])
 {
 	struct CMAC_ctx ctx;
 	uint8_t mac[AES_BLOCKLEN];
@@ -93,7 +93,7 @@ static void test_cmac_calculate(const uint8_t key[AES_KEYLEN], const uint8_t *co
 
 	PRINT("---\n");
 	PRINT("key = ");
-	PRINT_BUFFER(key, AES_KEYLEN);
+	PRINT_BUFFER(key, 16);
 	PRINT("msg = ");
 
 	CMAC_init_ctx(&ctx, key);
@@ -116,10 +116,9 @@ static void test_cmac_calculate(const uint8_t key[AES_KEYLEN], const uint8_t *co
 	TEST_ASSERT_EQUAL_INT(0, memcmp(mac, target_mac, AES_BLOCKLEN));
 }
 
-#if AES_KEYLEN == 16
 
-static uint8_t key[AES_KEYLEN] = "\x2b\x7e\x15\x16\x28\xae\xd2\xa6\xab\xf7\x15\x88\x09\xcf\x4f\x3c";
-static uint8_t kmac[AES_KEYLEN] = "\xC9\xCD\x19\xFF\x5A\x9A\xAD\x5A\x6B\xBD\xA1\x3B\xD2\xC4\xC7\xAD";
+static uint8_t key[] = "\x2b\x7e\x15\x16\x28\xae\xd2\xa6\xab\xf7\x15\x88\x09\xcf\x4f\x3c";
+static uint8_t kmac[] = "\xC9\xCD\x19\xFF\x5A\x9A\xAD\x5A\x6B\xBD\xA1\x3B\xD2\xC4\xC7\xAD";
 
 TEST(aes_cmac, test_subkey_generation)
 {
@@ -197,10 +196,7 @@ TEST(aes_cmac, test_cmac_five_variable_strings)
 }
 
 /* TODO: Add test vectors for 192- and 256-bit keys */
-/* #elif AES_KEYLEN == 24 */
-/* #elif AES_KEYLEN == 32 */
 
-#endif
 
 TEST_GROUP_RUNNER(aes_cmac)
 {

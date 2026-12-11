@@ -16,10 +16,6 @@
 
 #include <stdint.h>
 
-/*
- * NOTICE: to use this operation mode libtinyaes should be compiled with
- * `WITH_AES_CCM_S` defined. This makes libtinyaes compact in size.
- */
 
 struct AES_ctx;
 
@@ -28,8 +24,8 @@ enum aes_ccm_s_dir_e {
 	aes_ccm_s__decrypt,
 };
 
-/* setup key for crypt */
-void AES_CCM_S_set_key(struct AES_ctx *ctx, const uint8_t *key);
+/* setup key for crypt, AES-128 supported only */
+void AES_CCM_S_set_key(struct AES_ctx *ctx, const uint8_t key[16]);
 
 /* authenticate with encryption or decryption (dir) */
 void AES_CCM_S_crypt(struct AES_ctx *ctx,

@@ -84,7 +84,7 @@ void CMAC_generate_subkey_k1_k2(struct AES_ctx *ctx, uint8_t k1[AES_BLOCKLEN], u
 	}
 }
 
-void CMAC_init_ctx(struct CMAC_ctx *ctx, const uint8_t key[AES_KEYLEN])
+void CMAC_init_ctx(struct CMAC_ctx *ctx, const uint8_t key[16])
 {
 	AES_init_ctx(&ctx->aes, key);
 	memset(ctx->mac, 0x0, AES_BLOCKLEN);

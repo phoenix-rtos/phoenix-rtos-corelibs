@@ -116,7 +116,7 @@ static inline void init_ctr(struct AES_ctx *aes_ctx, const uint8_t *iv12, uint32
 }
 
 
-void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t *key)
+void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t key[16])
 {
 	assert(aes_ctx != NULL && key != NULL);
 	AES_init_ctx(aes_ctx, key);
