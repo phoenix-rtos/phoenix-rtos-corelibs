@@ -1,0 +1,21 @@
+libstorage/include/storage/storage.h
+  s_c44951896a90c1::t_a225ed71dbce35 20,79-103
+libstorage/storage.c
+  s_c44951896a90c1::t_a04d55fee1b122 50,83,116,142-157,260-262,275,295-302,354-361,385-392,408-414,432-435,583,844-879
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "37243850c0eb76c24fb13b09766a803abec28c4d",
+  "prompts": {},
+  "sessions": {
+    "s_c44951896a90c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df2f0aa7-5c35-4797-86fb-0956ee924710",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
