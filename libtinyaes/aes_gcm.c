@@ -116,10 +116,10 @@ static inline void init_ctr(struct AES_ctx *aes_ctx, const uint8_t *iv12, uint32
 }
 
 
-void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t key[16])
+int AES_GCM_keyLen_init(struct AES_ctx *aes_ctx, const uint8_t *key, enum AES_keyLen keyLen)
 {
 	assert(aes_ctx != NULL && key != NULL);
-	AES_init_ctx(aes_ctx, key);
+	return AES_init_ctx_keyLen(aes_ctx, key, keyLen);
 }
 
 
