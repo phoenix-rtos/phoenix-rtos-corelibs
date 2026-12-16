@@ -6,7 +6,7 @@
  * Copyright 2020-2021 Phoenix Systems
  * Author: Gerard Świderski
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #include <stddef.h>

@@ -8,7 +8,7 @@
  *
  * Remarks: implementation based on RFC 3610, IEEE 802.15.4
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #ifndef AES_CCM_S_H
