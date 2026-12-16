@@ -206,18 +206,11 @@ struct kw_test_vector {
 	int b2Len;
 };
 
-static const struct kw_test_vector kw_raw_wrap_vectors[] = {
+static const struct kw_test_vector kw_raw_wrap_unwrap_vectors[] = {
 	VECTOR_OK("\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f",
 			AES_keyLen__128,
 			"\xa6\xa6\xa6\xa6\xa6\xa6\xa6\xa6\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff",
 			"\x1f\xa6\x8b\x0a\x81\x12\xb4\x47\xae\xf3\x4b\xd8\xfb\x5a\x7b\x82\x9d\x3e\x86\x23\x71\xd2\xcf\xe5"),
-};
-
-static const struct kw_test_vector kw_raw_unwrap_vectors[] = {
-	VECTOR_OK("\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f",
-			AES_keyLen__128,
-			"\x1f\xa6\x8b\x0a\x81\x12\xb4\x47\xae\xf3\x4b\xd8\xfb\x5a\x7b\x82\x9d\x3e\x86\x23\x71\xd2\xcf\xe5",
-			"\xa6\xa6\xa6\xa6\xa6\xa6\xa6\xa6\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99\xaa\xbb\xcc\xdd\xee\xff"),
 };
 
 static const struct kw_test_vector kwp_ae_vectors[] = {
@@ -281,9 +274,9 @@ TEST(aes_kw, test_kw_raw_wrap)
 	unsigned int i;
 	uint8_t buf[256];
 
-	const struct kw_test_vector *v = kw_raw_wrap_vectors;
+	const struct kw_test_vector *v = kw_raw_wrap_unwrap_vectors;
 
-	for (i = 0; i < sizeof(kw_raw_wrap_vectors) / sizeof(*kw_raw_wrap_vectors); i++) {
+	for (i = 0; i < sizeof(kw_raw_wrap_unwrap_vectors) / sizeof(*kw_raw_wrap_unwrap_vectors); i++) {
 		memcpy(buf, v[i].b1, v[i].b1Len);
 		test_aes_kw_raw_wrap(v[i].key, v[i].keyLen, buf, v[i].b1Len, v[i].b2, v[i].b2Len);
 	}
@@ -294,11 +287,11 @@ TEST(aes_kw, test_kw_raw_unwrap)
 	unsigned int i;
 	uint8_t buf[256];
 
-	const struct kw_test_vector *v = kw_raw_unwrap_vectors;
+	const struct kw_test_vector *v = kw_raw_wrap_unwrap_vectors;
 
-	for (i = 0; i < sizeof(kw_raw_unwrap_vectors) / sizeof(*kw_raw_unwrap_vectors); i++) {
-		memcpy(buf, v[i].b1, v[i].b1Len);
-		test_aes_kw_raw_unwrap(v[i].key, v[i].keyLen, buf, v[i].b1Len, v[i].b2, v[i].b2Len);
+	for (i = 0; i < sizeof(kw_raw_wrap_unwrap_vectors) / sizeof(*kw_raw_wrap_unwrap_vectors); i++) {
+		memcpy(buf, v[i].b2, v[i].b2Len);
+		test_aes_kw_raw_unwrap(v[i].key, v[i].keyLen, buf, v[i].b2Len, v[i].b1, v[i].b1Len);
 	}
 }
 
