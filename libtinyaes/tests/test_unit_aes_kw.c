@@ -281,10 +281,11 @@ TEST(aes_kw, test_kw_raw_wrap)
 	unsigned int i;
 	uint8_t buf[256];
 
+	const struct kw_test_vector *v = kw_raw_wrap_vectors;
+
 	for (i = 0; i < sizeof(kw_raw_wrap_vectors) / sizeof(*kw_raw_wrap_vectors); i++) {
-		memcpy(buf, kw_raw_wrap_vectors[i].b1, kw_raw_wrap_vectors[i].b1Len);
-		test_aes_kw_raw_wrap(kw_raw_wrap_vectors[i].key, kw_raw_wrap_vectors[i].keyLen, buf, kw_raw_wrap_vectors[i].b1Len,
-				kw_raw_wrap_vectors[i].b2, kw_raw_wrap_vectors[i].b2Len);
+		memcpy(buf, v[i].b1, v[i].b1Len);
+		test_aes_kw_raw_wrap(v[i].key, v[i].keyLen, buf, v[i].b1Len, v[i].b2, v[i].b2Len);
 	}
 }
 
@@ -293,10 +294,11 @@ TEST(aes_kw, test_kw_raw_unwrap)
 	unsigned int i;
 	uint8_t buf[256];
 
+	const struct kw_test_vector *v = kw_raw_unwrap_vectors;
+
 	for (i = 0; i < sizeof(kw_raw_unwrap_vectors) / sizeof(*kw_raw_unwrap_vectors); i++) {
-		memcpy(buf, kw_raw_unwrap_vectors[i].b1, kw_raw_unwrap_vectors[i].b1Len);
-		test_aes_kw_raw_unwrap(kw_raw_unwrap_vectors[i].key, kw_raw_unwrap_vectors[i].keyLen, buf, kw_raw_unwrap_vectors[i].b1Len,
-				kw_raw_unwrap_vectors[i].b2, kw_raw_unwrap_vectors[i].b2Len);
+		memcpy(buf, v[i].b1, v[i].b1Len);
+		test_aes_kw_raw_unwrap(v[i].key, v[i].keyLen, buf, v[i].b1Len, v[i].b2, v[i].b2Len);
 	}
 }
 
@@ -305,10 +307,11 @@ TEST(aes_kw, test_kwp_ae)
 	unsigned int i;
 	uint8_t buf[256];
 
+	const struct kw_test_vector *v = kwp_ae_vectors;
+
 	for (i = 0; i < sizeof(kwp_ae_vectors) / sizeof(*kwp_ae_vectors); i++) {
-		memcpy(buf + AES_KWP_HEADER_LEN, kwp_ae_vectors[i].b1, kwp_ae_vectors[i].b1Len);
-		test_aes_kwp_ae(kwp_ae_vectors[i].key, kwp_ae_vectors[i].keyLen, buf, kwp_ae_vectors[i].b1Len,
-				kwp_ae_vectors[i].b2, kwp_ae_vectors[i].b2Len);
+		memcpy(buf + AES_KWP_HEADER_LEN, v[i].b1, v[i].b1Len);
+		test_aes_kwp_ae(v[i].key, v[i].keyLen, buf, v[i].b1Len, v[i].b2, v[i].b2Len);
 	}
 }
 
@@ -317,10 +320,11 @@ TEST(aes_kw, test_kwp_ad)
 	unsigned int i;
 	uint8_t buf[256];
 
+	const struct kw_test_vector *v = kwp_ad_vectors;
+
 	for (i = 0; i < sizeof(kwp_ad_vectors) / sizeof(*kwp_ad_vectors); i++) {
-		memcpy(buf, kwp_ad_vectors[i].b1, kwp_ad_vectors[i].b1Len);
-		test_aes_kwp_ad(kwp_ad_vectors[i].key, kwp_ad_vectors[i].keyLen, buf, kwp_ad_vectors[i].b1Len,
-				kwp_ad_vectors[i].b2, kwp_ad_vectors[i].b2Len);
+		memcpy(buf, v[i].b1, v[i].b1Len);
+		test_aes_kwp_ad(v[i].key, v[i].keyLen, buf, v[i].b1Len, v[i].b2, v[i].b2Len);
 	}
 }
 
