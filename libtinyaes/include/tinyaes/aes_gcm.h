@@ -6,7 +6,7 @@
  * Copyright 2023 Phoenix Systems
  * Author: Jan Wiśniewski
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #ifndef AES_GCM_H

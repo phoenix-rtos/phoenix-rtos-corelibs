@@ -15,7 +15,7 @@
  * for more aggressive speed optimization. Both AES and GMAC have alternative
  * implementations that use precalculated lookup tables.
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #include <string.h>

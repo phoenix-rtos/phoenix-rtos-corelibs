@@ -6,7 +6,7 @@
  * Copyright 2021 Phoenix Systems
  * Author: Daniel Sawka
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #ifndef AES_KW_H
