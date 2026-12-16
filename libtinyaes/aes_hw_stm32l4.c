@@ -6,7 +6,7 @@
  * Copyright 2020, 2022 Phoenix Systems
  * Author: Daniel Sawka
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #include <stdint.h>
