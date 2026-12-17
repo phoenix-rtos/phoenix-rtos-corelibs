@@ -16,6 +16,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#include <sys/perf.h>
+
 typedef struct {
 	char name[16];
 	FILE *dest;
@@ -33,6 +35,9 @@ typedef struct {
 	bool rolling;
 	bool warnReadTooSlow;
 
+	trace_range_t *ranges; /* Freed by the next trace_start() attempt */
+	size_t nranges;
+
 	/* clang-format off */
 	enum { trace_state_initialized = 1, trace_state_started, trace_state_stopped } state;
 	/* clang-format on */
@@ -43,6 +48,13 @@ typedef struct {
 
 /* Initializes trace context. Disables log printing if silent=true. */
 int trace_init(trace_ctx_t *ctx, bool silent);
+
+
+/*
+ * Limits the trace to processes with pids in the inclusive ranges. Each range can
+ * be lo-, -hi, lo-hi, or single pid (lo==hi). nranges = 0 traces all processes.
+ */
+int trace_setRanges(trace_ctx_t *ctx, const trace_range_t *ranges, size_t nranges);
 
 
 /*

@@ -42,8 +42,18 @@
 #endif
 
 
+static void freeRanges(trace_ctx_t *ctx)
+{
+	free(ctx->ranges);
+	ctx->ranges = NULL;
+	ctx->nranges = 0;
+}
+
+
 static void done(trace_ctx_t *ctx)
 {
+	freeRanges(ctx);
+
 	if (ctx->chans != NULL) {
 		for (size_t i = 0; i < ctx->nchans; i++) {
 			if (ctx->chans[i].dest != NULL && fclose(ctx->chans[i].dest) < 0) {
@@ -216,8 +226,35 @@ int trace_init(trace_ctx_t *ctx, bool silent)
 	ctx->bufsize = 0;
 	ctx->rolling = false;
 	ctx->warnReadTooSlow = false;
+	ctx->ranges = NULL;
+	ctx->nranges = 0;
 	ctx->state = trace_state_initialized;
 	ctx->silent = silent;
+
+	return EOK;
+}
+
+
+int trace_setRanges(trace_ctx_t *ctx, const trace_range_t *ranges, size_t nranges)
+{
+	if (ctx == NULL || ctx->state != trace_state_initialized || nranges > PERF_TRACE_MAX_RANGES ||
+			(ranges == NULL && nranges != 0)) {
+		return -EINVAL;
+	}
+
+	freeRanges(ctx);
+
+	if (nranges == 0) {
+		return EOK;
+	}
+
+	ctx->ranges = malloc(nranges * sizeof(*ranges));
+	if (ctx->ranges == NULL) {
+		return -ENOMEM;
+	}
+
+	memcpy(ctx->ranges, ranges, nranges * sizeof(*ranges));
+	ctx->nranges = nranges;
 
 	return EOK;
 }
@@ -236,7 +273,11 @@ static int startTrace(trace_ctx_t *ctx, bool rolling)
 		flags |= PERF_TRACE_FLAG_ROLLING;
 	}
 
-	int ret = perf_start(perf_mode_trace, flags, NULL, 0);
+	int ret = perf_start(perf_mode_trace, flags, ctx->ranges, ctx->nranges * sizeof(*ctx->ranges));
+
+	/* The kernel has its own ranges copy */
+	freeRanges(ctx);
+
 	if (ret < 0) {
 		log_error("perf_start failed: %d", ret);
 		ctx->rolling = false;
