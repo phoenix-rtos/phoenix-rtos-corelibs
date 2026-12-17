@@ -6,7 +6,7 @@
  * Copyright 2023 Phoenix Systems
  * Author: Jan Wiśniewski
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #ifndef AES_GCM_H
@@ -18,13 +18,23 @@
 #include <tinyaes/aes.h>
 
 
-/* AES context initiailization
+/* AES context initialization
  *
- * This calls AES_init_ctx so aes_ctx can be uninitialized here.
+ * This calls AES_init_ctx_keyLen so aes_ctx can be uninitialized here.
+ *
+ * @param[in]     key              aes key
+ * @param[in]     keyLen           enum for aes key len
+ */
+int AES_GCM_keyLen_init(struct AES_ctx *aes_ctx, const uint8_t *key, enum AES_keyLen keyLen);
+
+
+/* AES context initialization
+ *
+ * This calls AES_init_ctx_keyLen so aes_ctx can be uninitialized here.
  *
  * @param[in]     key              16 byte (128 bit) aes key
  */
-void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t *key);
+void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t key[16]);
 
 
 /* Calculate GCM MAC

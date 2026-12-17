@@ -6,14 +6,15 @@
  * Copyright 2020, 2022 Phoenix Systems
  * Author: Daniel Sawka
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include <assert.h>
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
 
-#include "tinyaes/aes.h"
+#include "aes.h"
 
 /* FIXME - unfortunate compiling order, corelibs depends on devices.
  * Just provide HW AES API directly for now */
@@ -30,11 +31,6 @@
 /*******************************************************************/
 
 
-#if AES_KEYLEN == 24
-#error "AES key length of 192 bits is not supported"
-#endif
-
-
 static unsigned int is_initialized = 0;
 
 static void AES_init(void)
@@ -45,49 +41,94 @@ static void AES_init(void)
 	}
 }
 
-void AES_init_ctx(struct AES_ctx *ctx, const uint8_t *key)
-{
-	AES_init();
-	memcpy(&ctx->RoundKey[0], key, AES_KEYLEN);
-	ctx->RoundKey[AES_KEYLEN] = 0x0;
-}
+/* Save flag on the end of the RoundKey - it's unused after 2*keyByteLen */
+#define keyDerivedFlagOffset (sizeof(((struct AES_ctx *)0)->RoundKey) - 1)
 
-#if (defined(CBC) && (CBC == 1)) || (defined(CTR) && (CTR == 1))
 
-void AES_init_ctx_iv(struct AES_ctx *ctx, const uint8_t *key, const uint8_t *iv)
+static inline void setIv(struct AES_ctx *ctx, const uint8_t *iv)
 {
-	AES_init();
-	memcpy(&ctx->RoundKey[0], key, AES_KEYLEN);
-	ctx->RoundKey[AES_KEYLEN] = 0x0;
 	memcpy(ctx->Iv, iv, AES_BLOCKLEN);
 }
+
 
 void AES_ctx_set_iv(struct AES_ctx *ctx, const uint8_t *iv)
 {
 	AES_init();
-	memcpy(ctx->Iv, iv, AES_BLOCKLEN);
+	setIv(ctx, iv);
 }
 
-#endif
+
+int AES_init_ctx_keyLen(struct AES_ctx *ctx, const uint8_t *key, enum AES_keyLen keyLen)
+{
+	if (keyLen == AES_keyLen__192) {
+		return -1;
+	}
+
+	AES_init();
+	ctx->keyLen = keyLen;
+
+	const int keyByteLen = keyLen == AES_keyLen__256 ? 32 : 16;
+	memcpy(&ctx->RoundKey[0], key, keyByteLen);
+	ctx->RoundKey[keyDerivedFlagOffset] = 0x0;
+	return 0;
+}
+
+
+int AES_init_ctx_iv_keyLen(struct AES_ctx *ctx, const uint8_t *key, enum AES_keyLen keyLen, const uint8_t *iv)
+{
+	int ret = AES_init_ctx_keyLen(ctx, key, keyLen);
+	setIv(ctx, iv);
+	return ret;
+}
+
+
+void AES_init_ctx(struct AES_ctx *ctx, const uint8_t *key)
+{
+	(void)AES_init_ctx_keyLen(ctx, key, AES_keyLen__128);
+}
+
+
+void AES_init_ctx_iv(struct AES_ctx *ctx, const uint8_t *key, const uint8_t *iv)
+{
+	(void)AES_init_ctx_iv_keyLen(ctx, key, AES_keyLen__128, iv);
+}
+
+
+static int AESkeyLen2STMkeyLen(enum AES_keyLen keyLen)
+{
+	switch (keyLen) {
+		case AES_keyLen__256:
+			return aes_256;
+		case AES_keyLen__128:
+			return aes_128;
+		case AES_keyLen__192:
+		default:
+			/* Should never happen, defaults to aes_128 */
+			assert(0);
+			return aes_128;
+	}
+}
+
 
 static void process_buffer(struct AES_ctx *ctx, int mode, int dir, uint8_t *buf, uint32_t length)
 {
 	uintptr_t i;
-	int keylen = (AES_KEYLEN == 16) ? aes_128 : aes_256;
+	const int stmKeylen = AESkeyLen2STMkeyLen(ctx->keyLen);
+	const int keyByteLen = stmKeylen == aes_256 ? 32 : 16;
 
 	if (dir == aes_decrypt && mode != aes_ctr) {
-		if (ctx->RoundKey[AES_KEYLEN] == 0x0) {
-			libaes_setKey(&ctx->RoundKey[0], keylen);
+		if (ctx->RoundKey[keyDerivedFlagOffset] == 0x0) {
+			libaes_setKey(&ctx->RoundKey[0], stmKeylen);
 			libaes_deriveDecryptionKey();
-			libaes_getKey(&ctx->RoundKey[AES_KEYLEN + 1], keylen);
-			ctx->RoundKey[AES_KEYLEN] = 0x1;
+			libaes_getKey(&ctx->RoundKey[keyByteLen + 1], stmKeylen);
+			ctx->RoundKey[keyDerivedFlagOffset] = 0x1;
 		}
 		else {
-			libaes_setKey(&ctx->RoundKey[AES_KEYLEN + 1], keylen);
+			libaes_setKey(&ctx->RoundKey[keyByteLen + 1], stmKeylen);
 		}
 	}
 	else {
-		libaes_setKey(&ctx->RoundKey[0], keylen);
+		libaes_setKey(&ctx->RoundKey[0], stmKeylen);
 	}
 
 	libaes_prepare(mode, dir);
@@ -117,14 +158,14 @@ void AES_ECB_decrypt(struct AES_ctx *ctx, uint8_t *buf)
 
 #if defined(CBC) && (CBC == 1)
 
-void AES_CBC_encrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
+void AES_CBC_encrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, size_t length)
 {
 	libaes_setIv(ctx->Iv);
 	process_buffer(ctx, aes_cbc, aes_encrypt, buf, length);
 	libaes_getIv(ctx->Iv);
 }
 
-void AES_CBC_decrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
+void AES_CBC_decrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, size_t length)
 {
 	libaes_setIv(ctx->Iv);
 	process_buffer(ctx, aes_cbc, aes_decrypt, buf, length);
@@ -136,7 +177,7 @@ void AES_CBC_decrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
 
 #if defined(CTR) && (CTR == 1)
 
-void AES_CTR_xcrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, uint32_t length)
+void AES_CTR_xcrypt_buffer(struct AES_ctx *ctx, uint8_t *buf, size_t length)
 {
 	libaes_setIv(ctx->Iv);
 	process_buffer(ctx, aes_ctr, aes_encrypt, buf, length);
