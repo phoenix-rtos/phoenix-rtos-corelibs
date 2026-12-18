@@ -1,0 +1,47 @@
+{
+	"bomFormat": "CycloneDX",
+	"specVersion": "1.6",
+	"version": 1,
+	"components": [
+		{
+			"type": "library",
+			"bom-ref": "tiny-aes-c",
+			"name": "tiny-AES-c",
+			"version": "a525e5dbc9bf908fa03cba605cd8fef3e8a3ff34",
+			"description": "AES block cipher with ECB, CBC and CTR modes",
+			"supplier": {
+				"name": "kokke",
+				"url": [
+					"https://github.com/kokke/tiny-AES-c"
+				]
+			},
+			"licenses": [
+				{
+					"license": {
+						"id": "Unlicense"
+					}
+				}
+			],
+			"purl": "pkg:github/kokke/tiny-aes-c@a525e5dbc9bf908fa03cba605cd8fef3e8a3ff34",
+			"externalReferences": [
+				{
+					"type": "vcs",
+					"url": "https://github.com/kokke/tiny-AES-c.git"
+				}
+			],
+			"evidence": {
+				"occurrences": [
+					{
+						"location": "aes.c"
+					},
+					{
+						"location": "include/tinyaes/aes.h"
+					}
+				]
+			},
+			"pedigree": {
+				"notes": "Pre-v1.0.0 master snapshot (2018-05-29)."
+			}
+		}
+	]
+}
