@@ -228,6 +228,7 @@ int trace_init(trace_ctx_t *ctx, bool silent)
 	ctx->warnReadTooSlow = false;
 	ctx->ranges = NULL;
 	ctx->nranges = 0;
+	ctx->recordedEvents = PERF_TRACE_EVENTS_ALL;
 	ctx->state = trace_state_initialized;
 	ctx->silent = silent;
 
@@ -260,6 +261,16 @@ int trace_setRanges(trace_ctx_t *ctx, const trace_range_t *ranges, size_t nrange
 }
 
 
+int trace_setEvents(trace_ctx_t *ctx, unsigned int groups)
+{
+	if (ctx == NULL || ctx->state != trace_state_initialized || (groups & ~PERF_TRACE_EVENTS_ALL) != 0) {
+		return -EINVAL;
+	}
+	ctx->recordedEvents = groups;
+	return EOK;
+}
+
+
 static int startTrace(trace_ctx_t *ctx, bool rolling)
 {
 	unsigned int flags = 0;
@@ -272,6 +283,8 @@ static int startTrace(trace_ctx_t *ctx, bool rolling)
 		ctx->rolling = true;
 		flags |= PERF_TRACE_FLAG_ROLLING;
 	}
+
+	flags |= PERF_TRACE_FLAG_EXCLUDE(PERF_TRACE_EVENTS_ALL & ~ctx->recordedEvents);
 
 	int ret = perf_start(perf_mode_trace, flags, ctx->ranges, ctx->nranges * sizeof(*ctx->ranges));
 

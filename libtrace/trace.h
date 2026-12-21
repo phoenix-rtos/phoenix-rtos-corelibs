@@ -38,6 +38,8 @@ typedef struct {
 	trace_range_t *ranges; /* Freed by the next trace_start() attempt */
 	size_t nranges;
 
+	unsigned int recordedEvents;
+
 	/* clang-format off */
 	enum { trace_state_initialized = 1, trace_state_started, trace_state_stopped } state;
 	/* clang-format on */
@@ -55,6 +57,13 @@ int trace_init(trace_ctx_t *ctx, bool silent);
  * be lo-, -hi, lo-hi, or single pid (lo==hi). nranges = 0 traces all processes.
  */
 int trace_setRanges(trace_ctx_t *ctx, const trace_range_t *ranges, size_t nranges);
+
+
+/*
+ * Records only the PERF_TRACE_EVENTS_* groups of events (see <phoenix/perf.h>).
+ * All groups are recorded by default. To exclude groups, pass PERF_TRACE_EVENTS_ALL & ~groups.
+ */
+int trace_setEvents(trace_ctx_t *ctx, unsigned int groups);
 
 
 /*
