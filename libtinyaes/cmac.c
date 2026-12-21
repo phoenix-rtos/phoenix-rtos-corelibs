@@ -6,7 +6,7 @@
  * Copyright 2020 Phoenix Systems
  * Author: Daniel Sawka
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #include <stdint.h>
@@ -16,7 +16,7 @@
 #include "tinyaes/aes.h"
 #include "tinyaes/cmac.h"
 
-#define CEIL_DIV(X, DIV) (((X) + (DIV)-1) / (DIV))
+#define CEIL_DIV(X, DIV) (((X) + (DIV) - 1) / (DIV))
 
 static void shift_left(uint8_t dst[], const uint8_t src[], size_t len)
 {
@@ -84,7 +84,7 @@ void CMAC_generate_subkey_k1_k2(struct AES_ctx *ctx, uint8_t k1[AES_BLOCKLEN], u
 	}
 }
 
-void CMAC_init_ctx(struct CMAC_ctx *ctx, const uint8_t key[AES_KEYLEN])
+void CMAC_init_ctx(struct CMAC_ctx *ctx, const uint8_t key[16])
 {
 	AES_init_ctx(&ctx->aes, key);
 	memset(ctx->mac, 0x0, AES_BLOCKLEN);

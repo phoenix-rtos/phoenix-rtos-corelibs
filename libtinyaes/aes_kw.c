@@ -6,7 +6,7 @@
  * Copyright 2021 Phoenix Systems
  * Author: Daniel Sawka
  *
- * %LICENSE%
+ * SPDX-License-Identifier: BSD-3-Clause
  */
 
 #include <stddef.h>
@@ -16,7 +16,7 @@
 #include "tinyaes/aes.h"
 #include "tinyaes/aes_kw.h"
 
-#define CEIL_DIV(X, DIV) (((X) + (DIV)-1) / (DIV))
+#define CEIL_DIV(X, DIV) (((X) + (DIV) - 1) / (DIV))
 
 #define SEMIBLOCK_LEN (AES_BLOCKLEN / 2)
 
