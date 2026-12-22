@@ -33,6 +33,10 @@
 #define PAGE_MASK      (_PAGE_SIZE - 1ul)
 #define PAGE_ROUND(sz) (sz & ~(PAGE_MASK))
 
+/* Queue entry: [u32 len][text], padded so headers stay aligned; len != 0 marks it committed */
+#define LOGGER_HDR      sizeof(uint32_t)
+#define LOGGER_PAD(len) (((len) + LOGGER_HDR - 1) & ~(LOGGER_HDR - 1))
+
 struct logger_stats_t {
 	size_t file_dump_failures;
 };
@@ -69,19 +73,24 @@ static size_t logger_alloc_mirrored_buffer(size_t size, void **out_buf)
 
 	if (MAP_FAILED == buffer) {
 		LOG_ERR("Failed to mmap buffer");
+		return 0;
 	}
 
 	/*
 	 mmap will first unmap provided virtual address and after
 	 that map it again to physical memory we already have.
+	 Mirror page by page: the buffer need not be physically contiguous.
 	*/
-	void *last_page = (void *)((uintptr_t)buffer + size);
-	void *tmp = mmap(last_page, size, PROT_READ | PROT_WRITE,
-			MAP_FIXED | MAP_PRIVATE | MAP_ANON | MAP_PHYSMEM, ANON_FD, va2pa(buffer));
+	for (size_t off = 0; off < size; off += _PAGE_SIZE) {
+		void *tmp = mmap((void *)((uintptr_t)buffer + size + off), _PAGE_SIZE, PROT_READ | PROT_WRITE,
+				MAP_FIXED | MAP_PRIVATE | MAP_ANON | MAP_PHYSMEM, ANON_FD,
+				va2pa((void *)((uintptr_t)buffer + off)));
 
-	if (MAP_FAILED == tmp) {
-		LOG_ERR("Failed to mirror mapping");
-		munmap(buffer, size + _PAGE_SIZE);
+		if (MAP_FAILED == tmp) {
+			LOG_ERR("Failed to mirror mapping");
+			munmap(buffer, size * 2);
+			return 0;
+		}
 	}
 
 	*out_buf = buffer;
@@ -97,39 +106,43 @@ static void logger_unmap_mirrored_buffer(logger_ctx_t ctx)
 	munmap(ctx->queue, ctx->len);
 }
 
+static void logger_dump(logger_ctx_t ctx)
+{
+	uint32_t len;
+	size_t i, size;
+	char *entry;
+
+	/* Writers commit out of order: stop at the first entry not written yet */
+	while ((len = __atomic_load_n((uint32_t *)(ctx->queue + ctx->rd_ptr), __ATOMIC_ACQUIRE)) != 0) {
+		entry = ctx->queue + ctx->rd_ptr;
+		for (i = 0; i < ctx->callback_count; i++) {
+			ctx->callbacks[i](ctx, entry + LOGGER_HDR, len, ctx->callback_data[i]);
+		}
+
+		/* Future headers may land anywhere in here, they must read 0 until committed */
+		size = LOGGER_HDR + LOGGER_PAD(len);
+		memset(entry, 0, size);
+		__atomic_store_n(&ctx->rd_ptr, (ctx->rd_ptr + size) % ctx->len, __ATOMIC_RELEASE);
+	}
+}
+
 static void logger_thread(void *arg)
 {
 	logger_ctx_t ctx = (logger_ctx_t)arg;
-	ssize_t size;
-	void *buffer;
-	int i, ret;
+	int ret;
 
 	*(volatile int *)&ctx->dump_thread = gettid();
 	mutexLock(ctx->lock);
 
 	do {
 		/* Flush periodically, on exit make sure to flush */
-		if((ret = condWait(ctx->cond, ctx->lock, ctx->delay_milis * 1000)) < 0){
-			if(ret != -ETIME){
+		if ((ret = condWait(ctx->cond, ctx->lock, ctx->delay_milis * 1000)) < 0) {
+			if (ret != -ETIME) {
 				LOG_ERR("Logger thread failed (err=%d)", ret);
 				break;
 			}
 		}
-		if (ctx->rd_ptr != ctx->wr_ptr) {
-			size = ctx->wr_ptr - ctx->rd_ptr;
-			size = size < 0 ? ctx->len + size : size;
-
-			/* Again safe since buffer is mirrored */
-			buffer = (void *)((uintptr_t)ctx->queue + ctx->rd_ptr);
-
-			/* Callbacks */
-			for (i = 0; i < ctx->callback_count; i++) {
-				ctx->callbacks[i](ctx, buffer, size, ctx->callback_data[i]);
-			}
-
-			/* Cosnume data from buffer */
-			ctx->rd_ptr = (ctx->rd_ptr + size) % ctx->len;
-		}
+		logger_dump(ctx);
 	} while (!ctx->logger_exit);
 	mutexUnlock(ctx->lock);
 
@@ -163,8 +176,10 @@ logger_ctx_t logger_init(struct logger_options_t *options)
 		return NULL;
 	}
 
-	if(mutexCreate(&ctx->lock) < 0) LOG_ERR("Failed to create mutex");
-	if(condCreate(&ctx->cond) < 0) LOG_ERR("Failed to create cond");
+	if (mutexCreate(&ctx->lock) < 0)
+		LOG_ERR("Failed to create mutex");
+	if (condCreate(&ctx->cond) < 0)
+		LOG_ERR("Failed to create cond");
 
 	beginthread(logger_thread, LOGGER_THREAD_PRIO,
 			(void *)logger_thread_stack, LOGGER_THREAD_STACK_SIZE, ctx);
@@ -201,36 +216,54 @@ logger_write_callback_t logger_pop_callback(logger_ctx_t ctx)
 {
 	if (0 == ctx->callback_count)
 		return NULL;
-	return ctx->callbacks[ctx->callback_count--];
+	return ctx->callbacks[--ctx->callback_count];
 }
 
 
-int logger_log(logger_ctx_t ctx, const char *fmt, ...)
+int logger_vlog(logger_ctx_t ctx, const char *fmt, va_list args)
 {
 	/* Cannot be static since shared between threads */
 	char buffer[LOGGER_MAX_MSG_LEN];
-	va_list args;
-	ssize_t len, diff;
-	volatile ssize_t wr_ptr;
+	ssize_t len, size, diff;
+	ssize_t wr_ptr;
 
-	va_start(args, fmt);
 	len = vsnprintf(buffer, LOGGER_MAX_MSG_LEN, fmt, args);
 	if (len < 0)
 		return -ENOMEM;
+	/* vsnprintf returns the untruncated length */
+	if (len >= LOGGER_MAX_MSG_LEN)
+		len = LOGGER_MAX_MSG_LEN - 1;
+	if (len == 0)
+		return 0;
+	size = LOGGER_HDR + LOGGER_PAD(len);
 
 	/* Acuquire ring buffer space */
 	do {
 		wr_ptr = ctx->wr_ptr;
-		diff = ctx->rd_ptr - ctx->wr_ptr;
-		if ((diff > 0 ? diff : ctx->len + diff) < len) {
+		diff = __atomic_load_n(&ctx->rd_ptr, __ATOMIC_ACQUIRE) - wr_ptr;
+		/* Keep a gap: wr_ptr == rd_ptr must only mean empty */
+		if ((diff > 0 ? diff : (ssize_t)ctx->len + diff) <= size) {
 			ctx->dropped_logs++;
 			return -EAGAIN;
 		}
 	} while (!atomic_compare_exchange_strong(
-			&ctx->wr_ptr, &wr_ptr, (wr_ptr + len) % ctx->len));
+			&ctx->wr_ptr, &wr_ptr, (wr_ptr + size) % ctx->len));
 
 	/* Write message - mirror mapping allows alias to 1st page */
-	memcpy(ctx->queue + wr_ptr, buffer, len);
+	memcpy(ctx->queue + wr_ptr + LOGGER_HDR, buffer, len);
+	/* Commit: the dump thread consumes the entry once its header is non-zero */
+	__atomic_store_n((uint32_t *)(ctx->queue + wr_ptr), (uint32_t)len, __ATOMIC_RELEASE);
 
 	return 0;
+}
+
+int logger_log(logger_ctx_t ctx, const char *fmt, ...)
+{
+	va_list args;
+	int ret;
+
+	va_start(args, fmt);
+	ret = logger_vlog(ctx, fmt, args);
+	va_end(args);
+	return ret;
 }

@@ -13,6 +13,7 @@
 #ifndef LOGGER_H
 #define LOGGER_H
 
+#include <stdarg.h>
 #include <stdlib.h>
 
 #define VERBOSE
@@ -64,5 +65,6 @@ logger_write_callback_t logger_pop_callback(logger_ctx_t ctx);
 
 /* Place message in queue for async processing */
 int logger_log(logger_ctx_t ctx, const char *fmt, ...);
+int logger_vlog(logger_ctx_t ctx, const char *fmt, va_list args);
 
 #endif
