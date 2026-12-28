@@ -3,8 +3,8 @@
  *
  * AES128-GCM encryption, decryption and signing
  *
- * Copyright 2023 Phoenix Systems
- * Author: Jan Wiśniewski
+ * Copyright 2023, 2026 Phoenix Systems
+ * Authors: Jan Wiśniewski, Mateusz Kobak
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -47,6 +47,19 @@ static inline void AES_GCM_init(struct AES_ctx *aes_ctx, const uint8_t key[16])
  * @param[out] tag_out          16 byte tag
  */
 void AES_GCM_mac(struct AES_ctx *aes_ctx, const uint8_t *iv12, const uint8_t *aad, size_t aad_len, const uint8_t *ctext, size_t ctext_len, uint8_t *tag_out);
+
+
+/* Calculate GCM MAC with additional data given in chunks
+ *
+ * The additional data is the concatenation of all chunks, in order. Chunks may have
+ * any length (no block alignment needed); an empty chunk (len 0) may be NULL.
+ *
+ * @param[in]  aad_chunks,aad_chunk_lens  additional data chunks and their lengths
+ * @param[in]  aad_chunk_cnt              number of entries in aad_chunks/aad_chunk_lens
+ * @param[in]  ctext,ctext_len            ciphertext (authenticated and encrypted)
+ * @param[out] tag_out                    16 byte tag
+ */
+void AES_GCM_macChunked(struct AES_ctx *aes_ctx, const uint8_t *iv12, const uint8_t *const aad_chunks[], const size_t aad_chunk_lens[], size_t aad_chunk_cnt, const uint8_t *ctext, size_t ctext_len, uint8_t *tag_out);
 
 
 /* Encrypt / Decrypt data inplace
