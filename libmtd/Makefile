@@ -10,7 +10,8 @@
 
 
 NAME := libmtd
-DEPS := libstorage
-LOCAL_SRCS := mtd.c
+DEPS := libstorage libcache
+LOCAL_SRCS := mtd.c mtdcache.c
 LOCAL_HEADERS_DIR := include
+
 include $(static-lib.mk)
