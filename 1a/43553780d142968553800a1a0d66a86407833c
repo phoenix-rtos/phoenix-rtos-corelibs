@@ -1,0 +1,19 @@
+libmtd/include/mtd/mtdcache.h
+  h_edab809c32d497 1-38
+libmtd/Makefile
+  h_edab809c32d497 13-14,16
+libmtd/mtdcache.c
+  h_edab809c32d497 1-30,35-37,39-111,113-136,138-140,142-151,153-155,160-190
+  h_edab809c32d497 31-34,38,112,137,141,152,156-159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1a43553780d142968553800a1a0d66a86407833c",
+  "prompts": {},
+  "humans": {
+    "h_edab809c32d497": {
+      "author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
