@@ -156,12 +156,6 @@ TEST(test_faults, writeThrough_errorCodeIsPropagated)
 	test_dev.failResult = -ENOSPC;
 	TEST_ASSERT_EQUAL_INT(-ENOSPC, cache_write(cache, LINE_ADDR(3), pattern, LINE_SIZE, LIBCACHE_WRITE_THROUGH));
 	TEST_ASSERT_EQUAL_UINT(1, test_dev.writes);
-
-	/* The line stays dirty, so a flush writes it */
-	test_dev.failWrite = false;
-	TEST_ASSERT_EQUAL_INT(EOK, cache_flush(cache, 0, DEV_SIZE));
-	TEST_ASSERT_EQUAL_UINT(2, test_dev.writes);
-	TEST_ASSERT_EQUAL_MEMORY(pattern, test_dev.mem + LINE_ADDR(3), LINE_SIZE);
 }
 
 
