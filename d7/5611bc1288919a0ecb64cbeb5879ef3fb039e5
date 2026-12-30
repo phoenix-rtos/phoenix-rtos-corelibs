@@ -1,0 +1,31 @@
+libmtd/Makefile
+  s_c3daa6f074f868::t_42fefefc5177a5 12,18-23
+libmtd/tests/Makefile
+  s_c3daa6f074f868::t_48b33e558b850d 1-18
+libmtd/tests/host/posix/idtree.h
+  s_c3daa6f074f868::t_229cb4687ab3ae 1-21
+libmtd/tests/host/sys/minmax.h
+  s_c3daa6f074f868::t_4b7fe11c2a70e6 1-21
+libmtd/tests/host/sys/msg.h
+  s_c3daa6f074f868::t_c8628da4bf98bf 1-39
+libmtd/tests/test.yaml
+  s_c3daa6f074f868::t_5353ce051430c4 1-7
+libmtd/tests/test_mtdcache.c
+  s_c3daa6f074f868::t_0609ac5cedcc6f 1-454
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d75611bc1288919a0ecb64cbeb5879ef3fb039e5",
+  "prompts": {},
+  "sessions": {
+    "s_c3daa6f074f868": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8ac08a4e-2ba9-45a6-9183-96035fb5a559",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
