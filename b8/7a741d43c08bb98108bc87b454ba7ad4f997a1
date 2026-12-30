@@ -1,0 +1,14 @@
+libstorage/storage.c
+  h_edab809c32d497 421
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b87a741d43c08bb98108bc87b454ba7ad4f997a1",
+  "prompts": {},
+  "humans": {
+    "h_edab809c32d497": {
+      "author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
