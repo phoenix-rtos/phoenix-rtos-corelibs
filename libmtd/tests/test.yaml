@@ -1,0 +1,7 @@
+test:
+  type: unity
+  tests:
+    - name: mtdcache
+      execute: test-mtdcache
+      targets:
+        include: [host-generic-pc]
