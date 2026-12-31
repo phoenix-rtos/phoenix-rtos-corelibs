@@ -1,0 +1,21 @@
+libmtd/mtdcache.c
+  s_81a1f4bb6e5fcb::t_1af88f1b7bdfc6 91,94-95
+libmtd/tests/test_mtdcache.c
+  s_81a1f4bb6e5fcb::t_440ddbdbe0fba5 134-135,388,396-404,418-427,507
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d2f723d95e0edca1d4d1c61e75cf86d3d00f998a",
+  "prompts": {},
+  "sessions": {
+    "s_81a1f4bb6e5fcb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d22c718-6c1d-4fc6-81a2-c08f9c3349c1",
+        "model": "unknown"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
