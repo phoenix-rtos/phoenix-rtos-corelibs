@@ -1,0 +1,19 @@
+libcache/tests/test_libcache_faults.c
+  s_9d2d63f03f8e42::t_5fca8347224bc4 162-238,335-338
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c35b1d90948fa201675e7c19af74769e18195c86",
+  "prompts": {},
+  "sessions": {
+    "s_9d2d63f03f8e42": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b2fa1d92-1708-42db-b129-619129b1324d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marek Białowąs <marek.bialowas@phoenix-rtos.com>"
+    }
+  }
+}
