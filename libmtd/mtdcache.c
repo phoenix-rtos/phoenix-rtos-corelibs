@@ -88,9 +88,11 @@ static int mtdcache_write(storage_t *strg, off_t offs, const void *data, size_t 
 
 static int mtdcache_erase(storage_t *strg, off_t offs, size_t size)
 {
+	const size_t unaligned = (size_t)(offs % strg->dev->mtd->erasesz);
 	int err = mtdcache_get(strg)->flash->erase(strg, offs, size);
 
-	mtdcache_invalidate(strg, offs, size);
+	/* Whole blocks are erased, also when the driver accepts an address inside of a block (meterfs uses it on NOR) */
+	mtdcache_invalidate(strg, offs - (off_t)unaligned, size + unaligned);
 
 	return err;
 }

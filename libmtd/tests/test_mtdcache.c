@@ -131,7 +131,8 @@ static int flash_erase(storage_t *strg, off_t offs, size_t size)
 	(void)strg;
 	flash_concurrentRead();
 	pthread_mutex_lock(&flash.lock);
-	memset(flash.mem + offs, 0xff, size);
+	/* As NOR does: the address selects a block */
+	memset(flash.mem + (offs - offs % (off_t)ERASE_LEN), 0xff, size);
 	pthread_mutex_unlock(&flash.lock);
 
 	return (int)(size / ERASE_LEN);
@@ -384,17 +385,23 @@ TEST(test_mtdcache, invalidate_flashChangedWithoutOperations)
 
 
 /* NOR is written by bytes, the line size is chosen by the driver */
-TEST(test_mtdcache, nor_smallWriteDropsItsLine)
+static void test_initNor(size_t lineLen)
 {
-	const size_t lineLen = PAGE_LEN / 2U;
-	size_t retlen;
-
 	mtdcache_done(root);
 	for (size_t i = 0; i < 3U; ++i) {
 		devs[i].mtd.type = mtd_norFlash;
 		devs[i].mtd.writesz = 1;
 	}
 	TEST_ASSERT_EQUAL_INT(EOK, mtdcache_init(root, lineLen, CACHE_PAGES));
+}
+
+
+TEST(test_mtdcache, nor_smallWriteDropsItsLine)
+{
+	const size_t lineLen = PAGE_LEN / 2U;
+	size_t retlen;
+
+	test_initNor(lineLen);
 
 	test_read(part1, 10, 3U * lineLen, EOK, 3U * lineLen);
 	TEST_ASSERT_EQUAL_UINT(4, flash.reads);
@@ -405,6 +412,16 @@ TEST(test_mtdcache, nor_smallWriteDropsItsLine)
 	TEST_ASSERT_EQUAL_size_t(3, retlen);
 	test_read(root, 0, 4U * lineLen, EOK, 4U * lineLen);
 	TEST_ASSERT_EQUAL_UINT(5, flash.reads);
+}
+
+
+TEST(test_mtdcache, nor_unalignedEraseDropsWholeBlock)
+{
+	test_initNor(PAGE_LEN);
+
+	test_read(part1, 0, 8U * PAGE_LEN, EOK, 8U * PAGE_LEN);
+	TEST_ASSERT_EQUAL_INT(1, part1->dev->mtd->ops->erase(part1, 3U * PAGE_LEN + 5U, ERASE_LEN));
+	test_read(root, 0, 8U * PAGE_LEN, EOK, 8U * PAGE_LEN);
 }
 
 
@@ -487,6 +504,7 @@ TEST_GROUP_RUNNER(test_mtdcache)
 	RUN_TEST_CASE(test_mtdcache, blockMarkBad);
 	RUN_TEST_CASE(test_mtdcache, invalidate_flashChangedWithoutOperations);
 	RUN_TEST_CASE(test_mtdcache, nor_smallWriteDropsItsLine);
+	RUN_TEST_CASE(test_mtdcache, nor_unalignedEraseDropsWholeBlock);
 	RUN_TEST_CASE(test_mtdcache, threads_writerReadsItsData);
 }
 
