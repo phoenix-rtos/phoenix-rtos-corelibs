@@ -4,7 +4,7 @@
  * libtinyaes unit tests - AES GCM
  *
  * Copyright 2023-2024, 2026 by Phoenix Systems
- * Authors: Jan Wiśniewski, Mateusz Bloch, Andrzej Glowinski
+ * Authors: Jan Wiśniewski, Mateusz Bloch, Andrzej Glowinski, Mateusz Kobak
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -289,6 +289,39 @@ static inline void test_tag(const struct test_vector *tv)
 };
 
 
+/* The same AAD fed in chunks must give the same tag, wherever it is split */
+static inline void test_tag_chunked(const struct test_vector *tv)
+{
+	static const size_t splits[] = { 0, 1, 5, 15, 16, 17 };
+	struct AES_ctx aes_ctx;
+
+	for (size_t i = 0; i <= sizeof(splits) / sizeof(splits[0]); ++i) {
+		/* last iteration: split after the whole AAD */
+		size_t split = (i < sizeof(splits) / sizeof(splits[0])) ? splits[i] : tv->aad_len;
+		if (split > tv->aad_len) {
+			continue;
+		}
+
+		uint8_t tag[16] = { 0 };
+		const uint8_t *chunks[3] = { tv->aad, NULL, (tv->aad != NULL) ? tv->aad + split : NULL };
+		size_t lens[3] = { split, 0, tv->aad_len - split };
+
+		/* two chunks */
+		const uint8_t *chunks2[2] = { chunks[0], chunks[2] };
+		const size_t lens2[2] = { lens[0], lens[2] };
+		AES_GCM_keyLen_init(&aes_ctx, tv->key, tv->keyLen);
+		AES_GCM_macChunked(&aes_ctx, tv->iv, chunks2, lens2, 2, tv->ctext, tv->xtext_len, tag);
+		TEST_ASSERT_EQUAL_UINT8_ARRAY(tv->tag, tag, sizeof(tag));
+
+		/* three chunks, the middle one empty */
+		memset(tag, 0, sizeof(tag));
+		AES_GCM_keyLen_init(&aes_ctx, tv->key, tv->keyLen);
+		AES_GCM_macChunked(&aes_ctx, tv->iv, chunks, lens, 3, tv->ctext, tv->xtext_len, tag);
+		TEST_ASSERT_EQUAL_UINT8_ARRAY(tv->tag, tag, sizeof(tag));
+	}
+}
+
+
 TEST(aes_gcm, xcrypt)
 {
 	for (size_t i = 0; i < sizeof(vectors) / sizeof(vectors[0]); ++i) {
@@ -305,8 +338,17 @@ TEST(aes_gcm, tag)
 }
 
 
+TEST(aes_gcm, tag_chunked)
+{
+	for (size_t i = 0; i < sizeof(vectors) / sizeof(vectors[0]); ++i) {
+		test_tag_chunked(&vectors[i]);
+	}
+}
+
+
 TEST_GROUP_RUNNER(aes_gcm)
 {
 	RUN_TEST_CASE(aes_gcm, xcrypt);
 	RUN_TEST_CASE(aes_gcm, tag);
+	RUN_TEST_CASE(aes_gcm, tag_chunked);
 }
