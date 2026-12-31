@@ -1,7 +1,7 @@
 /*
  * Phoenix-RTOS
  *
- * Page read cache for NAND flash MTD devices
+ * Read cache for MTD devices
  *
  * Copyright 2026 Phoenix Systems
  * Author: Marek Bialowas
@@ -17,11 +17,13 @@
 
 
 /*
- * Puts a cache of npages pages in front of the MTD operations of the NAND device and its partitions, which have to be
- * added before and share the operations. Only pages read without any ECC issue are cached. Missing pages are read
- * through strg, so a long operation on it (not on a partition) makes the readers of all the partitions wait.
+ * Puts a cache of linesCnt lines in front of the MTD operations of the device and its partitions, which have to be added
+ * before and share the operations. A whole line is read at once: lineSize has to be a power of two and a multiple of the
+ * write size, so it is the page size for NAND and any larger unit for NOR. Only lines read without any ECC issue are
+ * cached. They are read through strg, so a long operation on it (not on a partition) makes the readers of all the
+ * partitions wait.
  */
-int mtdcache_init(storage_t *strg, size_t npages);
+int mtdcache_init(storage_t *strg, size_t lineSize, size_t linesCnt);
 
 
 /* Restores the MTD operations of the driver, nobody may use the devices meanwhile. Does nothing without a cache */

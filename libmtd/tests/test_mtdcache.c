@@ -1,7 +1,7 @@
 /*
  * Phoenix-RTOS
  *
- * libmtd unit tests - page read cache
+ * libmtd unit tests - read cache
  *
  * Copyright 2026 Phoenix Systems
  * Author: Marek Bialowas
@@ -114,8 +114,10 @@ static int flash_write(storage_t *strg, off_t offs, const void *buf, size_t len,
 			ret = -EIO;
 		}
 		else {
-			memcpy(flash.mem + pos, (const unsigned char *)buf + *retlen, PAGE_LEN);
-			*retlen += PAGE_LEN;
+			size_t chunk = min(len - *retlen, PAGE_LEN);
+
+			memcpy(flash.mem + pos, (const unsigned char *)buf + *retlen, chunk);
+			*retlen += chunk;
 		}
 	}
 	pthread_mutex_unlock(&flash.lock);
@@ -213,7 +215,7 @@ TEST_SETUP(test_mtdcache)
 	part2->prev = part1;
 	root->parts = part1;
 
-	TEST_ASSERT_EQUAL_INT(EOK, mtdcache_init(root, CACHE_PAGES));
+	TEST_ASSERT_EQUAL_INT(EOK, mtdcache_init(root, PAGE_LEN, CACHE_PAGES));
 }
 
 
@@ -231,12 +233,12 @@ TEST(test_mtdcache, init_badArguments)
 {
 	mtdcache_done(root);
 
-	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, 3));
-	root->dev->mtd->type = mtd_norFlash;
-	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, CACHE_PAGES));
-	root->dev->mtd->type = mtd_nandFlash;
-	root->dev->mtd->writesz = PAGE_LEN + 1U;
-	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, CACHE_PAGES));
+	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, PAGE_LEN, 3));
+	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, 0, CACHE_PAGES));
+	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, PAGE_LEN / 2U, CACHE_PAGES));
+	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, 3U * PAGE_LEN, CACHE_PAGES));
+	root->dev->mtd->writesz = 0;
+	TEST_ASSERT_EQUAL_INT(-EINVAL, mtdcache_init(root, PAGE_LEN, CACHE_PAGES));
 	root->dev->mtd->writesz = PAGE_LEN;
 
 	TEST_ASSERT_EQUAL_PTR(&flashOps, root->dev->mtd->ops);
@@ -245,7 +247,7 @@ TEST(test_mtdcache, init_badArguments)
 
 TEST(test_mtdcache, init_twice)
 {
-	TEST_ASSERT_EQUAL_INT(-EBUSY, mtdcache_init(root, CACHE_PAGES));
+	TEST_ASSERT_EQUAL_INT(-EBUSY, mtdcache_init(root, PAGE_LEN, CACHE_PAGES));
 	test_read(root, 0, PAGE_LEN, EOK, PAGE_LEN);
 }
 
@@ -381,6 +383,31 @@ TEST(test_mtdcache, invalidate_flashChangedWithoutOperations)
 }
 
 
+/* NOR is written by bytes, the line size is chosen by the driver */
+TEST(test_mtdcache, nor_smallWriteDropsItsLine)
+{
+	const size_t lineLen = PAGE_LEN / 2U;
+	size_t retlen;
+
+	mtdcache_done(root);
+	for (size_t i = 0; i < 3U; ++i) {
+		devs[i].mtd.type = mtd_norFlash;
+		devs[i].mtd.writesz = 1;
+	}
+	TEST_ASSERT_EQUAL_INT(EOK, mtdcache_init(root, lineLen, CACHE_PAGES));
+
+	test_read(part1, 10, 3U * lineLen, EOK, 3U * lineLen);
+	TEST_ASSERT_EQUAL_UINT(4, flash.reads);
+	test_read(root, 0, 4U * lineLen, EOK, 4U * lineLen);
+	TEST_ASSERT_EQUAL_UINT(4, flash.reads);
+
+	TEST_ASSERT_EQUAL_INT(EOK, part1->dev->mtd->ops->write(part1, lineLen + 5, data, 3, &retlen));
+	TEST_ASSERT_EQUAL_size_t(3, retlen);
+	test_read(root, 0, 4U * lineLen, EOK, 4U * lineLen);
+	TEST_ASSERT_EQUAL_UINT(5, flash.reads);
+}
+
+
 static struct {
 	bool stop;
 	unsigned int torn;
@@ -459,6 +486,7 @@ TEST_GROUP_RUNNER(test_mtdcache)
 	RUN_TEST_CASE(test_mtdcache, change_concurrentReadIsDropped);
 	RUN_TEST_CASE(test_mtdcache, blockMarkBad);
 	RUN_TEST_CASE(test_mtdcache, invalidate_flashChangedWithoutOperations);
+	RUN_TEST_CASE(test_mtdcache, nor_smallWriteDropsItsLine);
 	RUN_TEST_CASE(test_mtdcache, threads_writerReadsItsData);
 }
 

@@ -1,7 +1,7 @@
 /*
  * Phoenix-RTOS
  *
- * Page read cache for NAND flash MTD devices
+ * Read cache for MTD devices
  *
  * Copyright 2026 Phoenix Systems
  * Author: Marek Bialowas
@@ -25,6 +25,7 @@ typedef struct cache_devCtx_s {
 	const storage_mtdops_t *flash; /* Operations of the driver */
 	storage_t *strg;               /* Device used to fill the cache */
 	cachectx_t *cache;
+	size_t lineSize;
 } mtdcache_t;
 
 
@@ -53,13 +54,12 @@ static ssize_t mtdcache_fill(uint64_t offs, void *buff, size_t count, cache_devC
 static int mtdcache_read(storage_t *strg, off_t offs, void *data, size_t len, size_t *retlen)
 {
 	mtdcache_t *mc = mtdcache_get(strg);
-	const size_t pagesz = strg->dev->mtd->writesz;
 	size_t done = 0, rest = 0;
 	int err = EOK;
 
-	/* Page by page: libcache is locked while it reads the flash, a long request must not keep the others out */
+	/* Line by line: libcache is locked while it reads the flash, a long request must not keep the others out */
 	while (done < len) {
-		size_t chunk = min(len - done, pagesz - (size_t)((offs + (off_t)done) % pagesz));
+		size_t chunk = min(len - done, mc->lineSize - (size_t)((offs + (off_t)done) % mc->lineSize));
 		if (cache_read(mc->cache, (uint64_t)offs + done, (char *)data + done, chunk) != (ssize_t)chunk) {
 			break;
 		}
@@ -142,16 +142,15 @@ void mtdcache_done(storage_t *strg)
 }
 
 
-int mtdcache_init(storage_t *strg, size_t npages)
+int mtdcache_init(storage_t *strg, size_t lineSize, size_t linesCnt)
 {
 	storage_mtd_t *mtd = strg->dev->mtd;
 	cache_ops_t ops = { .readCb = mtdcache_fill };
 	size_t nsets = 1;
 	mtdcache_t *mc;
 
-	/* The page size is the line size, which has to be a power of two */
-	if ((npages < CACHE_WAYS) || (mtd->type != mtd_nandFlash) || (mtd->ops->read == NULL) ||
-			(mtd->writesz == 0U) || ((mtd->writesz & (mtd->writesz - 1U)) != 0U)) {
+	if ((linesCnt < CACHE_WAYS) || (mtd->ops->read == NULL) || (mtd->writesz == 0U) ||
+			(lineSize == 0U) || ((lineSize & (lineSize - 1U)) != 0U) || ((lineSize % mtd->writesz) != 0U)) {
 		return -EINVAL;
 	}
 
@@ -165,18 +164,19 @@ int mtdcache_init(storage_t *strg, size_t npages)
 	}
 
 	/* libcache needs a power of two number of sets */
-	while (nsets * 2U <= npages / CACHE_WAYS) {
+	while (nsets * 2U <= linesCnt / CACHE_WAYS) {
 		nsets *= 2U;
 	}
 
 	ops.ctx = mc;
-	mc->cache = cache_init(strg->size, mtd->writesz, nsets * CACHE_WAYS, &ops);
+	mc->cache = cache_init(strg->size, lineSize, nsets * CACHE_WAYS, &ops);
 	if (mc->cache == NULL) {
 		free(mc);
 		return -ENOMEM;
 	}
 
 	mc->strg = strg;
+	mc->lineSize = lineSize;
 	mc->flash = mtd->ops;
 	mc->ops = *mtd->ops;
 	mc->ops.read = mtdcache_read;
